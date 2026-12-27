@@ -1,0 +1,3537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Launcher — Complete Studio (Launcher + Wallpaper + Calligraphy + KWGT Widgets)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;1,500;1,600&display=swap');
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    :root {
+      --accent-rgb: 129, 140, 248;
+      --accent2-rgb: 56, 189, 248;
+      --surface-rgb: 15, 23, 42;
+      --phone-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --phone-font-style: normal;
+      --phone-letter-spacing: 0em;
+      --phone-text-scale: 1;
+    }
+
+    #phone-screen.global-calligraphy,
+    #phone-screen.global-calligraphy *:not(svg):not(path) {
+      font-family: var(--phone-font) !important;
+      font-style: var(--phone-font-style);
+      letter-spacing: var(--phone-letter-spacing);
+    }
+
+    #phone-screen.global-calligraphy .app-row span.truncate {
+      font-size: calc(15px * var(--phone-text-scale));
+    }
+
+    .kwgt-layer {
+      position: absolute;
+      user-select: none;
+      touch-action: none;
+      transform-origin: center center;
+    }
+    .kwgt-editing .kwgt-layer {
+      cursor: grab;
+    }
+    .kwgt-editing .kwgt-layer:active {
+      cursor: grabbing;
+    }
+    .kwgt-editing .kwgt-layer.kwgt-selected {
+      outline: 1.5px dashed rgba(var(--accent-rgb), 0.95);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(var(--accent-rgb), 0.22), transparent 52%),
+        radial-gradient(circle at 82% 85%, rgba(var(--accent2-rgb), 0.16), transparent 50%),
+        linear-gradient(155deg, rgba(var(--surface-rgb), 0.96), #020617 75%);
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+      transition: background 0.6s ease;
+    }
+
+    .theme-panel {
+      background: linear-gradient(165deg, rgba(var(--surface-rgb), 0.86), rgba(9, 13, 24, 0.92));
+      border-color: rgba(var(--accent-rgb), 0.28);
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(var(--accent-rgb), 0.12);
+      transition: border-color 0.5s ease, box-shadow 0.5s ease, background 0.5s ease;
+    }
+
+    .theme-badge {
+      background: rgba(var(--accent-rgb), 0.16);
+      color: rgb(var(--accent-rgb));
+      border-color: rgba(var(--accent-rgb), 0.38);
+    }
+
+    .theme-dot {
+      background: rgb(var(--accent-rgb));
+    }
+
+    .theme-accent-text {
+      color: rgb(var(--accent-rgb));
+    }
+
+    .theme-btn-active {
+      background: rgba(var(--accent-rgb), 0.24);
+      border-color: rgba(var(--accent-rgb), 0.72);
+      color: #ffffff;
+    }
+
+    .theme-btn-idle {
+      background: rgba(2, 6, 23, 0.58);
+      border-color: rgba(var(--accent-rgb), 0.18);
+      color: #94a3b8;
+    }
+    .theme-btn-idle:hover {
+      color: #ffffff;
+      border-color: rgba(var(--accent-rgb), 0.42);
+    }
+
+    .theme-slider {
+      accent-color: rgb(var(--accent-rgb));
+    }
+
+    .theme-phone-ring {
+      box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.88), 0 0 36px -8px rgba(var(--accent-rgb), 0.35);
+      border-color: rgba(var(--accent-rgb), 0.32);
+    }
+
+    .theme-glass-accent {
+      background: rgba(var(--accent-rgb), 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(var(--accent-rgb), 0.42);
+    }
+
+    /* Animated ambient gradient orbs inside phone wallpaper */
+    @keyframes floatOrb1 {
+      0%, 100% { transform: translate(0%, 0%) scale(1); }
+      33% { transform: translate(18%, -14%) scale(1.12); }
+      66% { transform: translate(-12%, 16%) scale(0.94); }
+    }
+    @keyframes floatOrb2 {
+      0%, 100% { transform: translate(0%, 0%) scale(1); }
+      40% { transform: translate(-20%, 15%) scale(1.15); }
+      75% { transform: translate(14%, -10%) scale(0.92); }
+    }
+
+    .orb-1 {
+      animation: floatOrb1 var(--orb1-dur, 16s) ease-in-out infinite;
+    }
+    .orb-2 {
+      animation: floatOrb2 var(--orb2-dur, 21s) ease-in-out infinite;
+    }
+    .orb-paused {
+      animation-play-state: paused !important;
+    }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 8px;
+    }
+
+    /* Hide scrollbar inside phone app list */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth alphabet scrubber item */
+    .alpha-char {
+      transition: transform 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+    }
+    .alpha-char.active {
+      transform: translateX(-6px) scale(1.35);
+      color: #ffffff;
+      font-weight: 700;
+      opacity: 1;
+    }
+    .alpha-char.near {
+      transform: translateX(-3px) scale(1.12);
+      opacity: 0.9;
+    }
+
+    .app-row {
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .app-row:active {
+      transform: scale(0.98);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* Native Android Fullscreen Mode */
+    body.android-native {
+      overflow: hidden;
+    }
+    body.android-native > div {
+      padding: 0 !important;
+      gap: 0 !important;
+      height: 100vh;
+      width: 100vw;
+    }
+    body.android-native #phone-frame {
+      max-width: 100vw !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      border-radius: 0 !important;
+      border: none !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+    body.android-native #phone-screen {
+      border-radius: 0 !important;
+      padding-top: env(safe-area-inset-top, 28px);
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    body.android-native #phone-screen > header {
+      display: none !important;
+    }
+    body.android-native aside.theme-panel {
+      position: fixed;
+      inset-inline: 12px;
+      bottom: 12px;
+      max-width: none !important;
+      max-height: 76vh;
+      overflow-y: auto;
+      z-index: 60;
+      transform: translateY(120%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.android-native aside.theme-panel.studio-open {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500/30">
+  <div class="min-h-screen w-full flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 p-4 sm:p-6">
+
+    <!-- PHONE SIMULATOR FRAME -->
+    <div id="phone-frame" class="theme-phone-ring relative w-full max-w-[356px] h-[710px] rounded-[46px] bg-slate-900 p-[9px] border shrink-0 transition-all duration-500">
+      <!-- Inner Screen -->
+      <div id="phone-screen" class="relative w-full h-full rounded-[38px] overflow-hidden select-none flex flex-col">
+
+        <!-- Animated Time-of-Day Wallpaper -->
+        <div id="wallpaper-base" class="absolute inset-0 transition-all duration-1000"></div>
+        <div id="wallpaper-orb-1" class="orb-1 absolute -top-20 -left-16 w-72 h-72 rounded-full blur-3xl opacity-65 pointer-events-none transition-colors duration-1000"></div>
+        <div id="wallpaper-orb-2" class="orb-2 absolute -bottom-24 -right-16 w-80 h-80 rounded-full blur-3xl opacity-60 pointer-events-none transition-colors duration-1000"></div>
+        <!-- Custom Uploaded Wallpaper Image Layer -->
+        <div id="wallpaper-photo" class="hidden absolute inset-0 bg-cover bg-center scale-105 transition-all duration-500 pointer-events-none"></div>
+        <!-- Custom Uploaded Video Live Wallpaper Layer -->
+        <video id="wallpaper-video" class="hidden absolute inset-0 w-full h-full object-cover scale-105 transition-all duration-500 pointer-events-none" autoplay loop muted playsinline></video>
+        <!-- Live Atmospheric Effects Canvas (Stars / Aurora / Rain / Fireflies) -->
+        <canvas id="wallpaper-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-[2]"></canvas>
+        <div id="wallpaper-dim" class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45 pointer-events-none transition-all duration-300 z-[3]"></div>
+
+        <!-- Status Bar -->
+        <header class="relative z-20 flex items-center justify-between px-6 pt-3.5 pb-1 text-[11px] font-medium text-white/90 tracking-tight">
+          <span id="status-time">12:00</span>
+          <!-- Punch-hole camera -->
+          <div class="w-3.5 h-3.5 rounded-full bg-black/85 ring-1 ring-white/10"></div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+            <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+            <span class="text-[10px]">88%</span>
+          </div>
+        </header>
+
+        <!-- Main Home Content Area -->
+        <main class="relative z-10 flex-1 flex flex-col overflow-hidden pl-6 pr-10 pt-4 pb-12">
+
+          <!-- Starter Minimal Clock / Date Widget + Custom Calligraphy Overlay -->
+          <section id="starter-widget" class="mb-4 transition-all duration-300">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <!-- Classic Starter Clock (shown when KWGT mode is off) -->
+                <div id="classic-clock-wrap">
+                  <div id="widget-clock" class="text-[44px] leading-none font-light tracking-tight text-white drop-shadow-sm transition-all duration-300">12:00</div>
+                  <div id="widget-date" class="mt-1.5 text-xs font-medium text-white/80 tracking-wide">Sun, Dec 27 · Clear 22°</div>
+                </div>
+                <!-- KWGT-Style Interactive Layer Widget Canvas -->
+                <div id="kwgt-canvas-wrap" class="relative w-full overflow-hidden rounded-2xl transition-all duration-300" style="height: 138px;">
+                  <div id="kwgt-canvas" class="relative w-full h-full"></div>
+                </div>
+                <!-- Custom Typed Calligraphy Signature / Mantra -->
+                <div id="home-calligraphy-text" class="hidden mt-2 leading-tight break-words transition-all duration-300"></div>
+                <!-- Custom Hand-Drawn Calligraphy Brush Artwork -->
+                <img id="home-calligraphy-drawing" alt="Hand-drawn calligraphy" class="hidden mt-2 max-w-full h-auto object-contain pointer-events-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]" />
+              </div>
+              <button id="edit-fav-pill" type="button" class="glass-pill px-2.5 py-1 rounded-full text-[10px] font-medium text-white/90 hover:bg-white/20 transition hidden shrink-0">
+                Done
+              </button>
+            </div>
+          </section>
+
+          <!-- View Header (Shown when browsing an alphabet letter) -->
+          <div id="letter-header" class="hidden items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span id="active-letter-badge" class="text-2xl font-semibold text-white">A</span>
+              <span class="text-xs text-white/60">Apps</span>
+            </div>
+            <button id="back-to-favs-btn" type="button" class="text-[11px] text-white/80 hover:text-white glass-pill px-2.5 py-1 rounded-full">
+              ★ Favorites
+            </button>
+          </div>
+
+          <!-- App List Container -->
+          <div id="app-list" class="flex-1 overflow-y-auto no-scrollbar flex flex-col justify-center">
+            <!-- Dynamically rendered favorites or letter apps -->
+          </div>
+        </main>
+
+        <!-- Niagara Right-Edge Alphabet Scrubber -->
+        <nav id="alpha-scrubber" aria-label="Alphabet quick scroll" class="absolute right-1.5 top-16 bottom-14 z-20 w-7 flex flex-col items-center justify-between py-1 touch-none cursor-pointer">
+          <!-- Dynamically populated ★ + A-Z -->
+        </nav>
+
+        <!-- Floating Magnified Scrub Bubble -->
+        <div id="scrub-bubble" class="pointer-events-none opacity-0 transition-opacity duration-150 absolute right-12 top-1/2 -translate-y-1/2 z-30 w-14 h-14 rounded-2xl theme-glass-accent flex items-center justify-center text-2xl font-semibold text-white shadow-xl">
+          A
+        </div>
+
+        <!-- Native Android Studio Drawer Button -->
+        <button id="android-studio-fab" type="button" title="Open Aura Studio" class="hidden absolute right-10 bottom-20 z-20 w-11 h-11 rounded-full theme-glass-accent flex items-center justify-center text-white shadow-lg active:scale-95 transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Niagara Floating Action Button (Quick Search) -->
+        <button id="open-search-btn" type="button" title="Search apps" class="absolute right-10 bottom-7 z-20 w-11 h-11 rounded-full theme-glass-accent flex items-center justify-center text-white shadow-lg hover:brightness-125 active:scale-95 transition">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Home Gesture Pill -->
+        <div class="absolute bottom-2 inset-x-0 z-20 flex justify-center">
+          <button id="home-gesture-bar" type="button" title="Return to Favorites" class="w-28 h-1.5 rounded-full transition" style="background: rgba(var(--accent-rgb), 0.72);"></button>
+        </div>
+
+        <!-- Instant Search Overlay -->
+        <div id="search-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-xl flex flex-col pt-12 px-5 pb-8">
+          <div class="flex items-center gap-2 glass-pill rounded-2xl px-3.5 py-2.5 mb-4">
+            <i data-lucide="search" class="w-4 h-4 text-white/70 shrink-0"></i>
+            <input id="search-input" type="text" placeholder="Search apps..." autocomplete="off" class="w-full bg-transparent text-sm text-white placeholder-white/50 focus:outline-none" />
+            <button id="close-search-btn" type="button" class="text-white/60 hover:text-white">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="search-results" class="flex-1 overflow-y-auto no-scrollbar space-y-1"></div>
+        </div>
+
+        <!-- Simulated App Launch Sheet -->
+        <div id="app-launch-modal" class="hidden absolute inset-0 z-40 bg-slate-950/92 backdrop-blur-2xl flex flex-col items-center justify-center p-6 text-center">
+          <div id="launch-icon-wrap" class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-xl"></div>
+          <h3 id="launch-app-name" class="text-xl font-semibold text-white">App</h3>
+          <p class="mt-1.5 text-xs text-slate-400 max-w-[220px]">Simulated app launch inside Aura Launcher.</p>
+          <button id="close-launch-btn" type="button" class="mt-6 px-5 py-2 rounded-full bg-white text-slate-950 text-xs font-semibold hover:bg-slate-200 transition">
+            Back to Home
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- STUDIO CONTROL PANEL (PART 2: WALLPAPER STUDIO + LAUNCHER) -->
+    <aside class="theme-panel w-full max-w-[400px] backdrop-blur-xl border rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="theme-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border">
+            <span class="theme-dot w-1.5 h-1.5 rounded-full"></span>
+            Part 3 of 3 · Complete Studio
+          </span>
+          <h1 class="mt-2 text-lg font-semibold text-white tracking-tight">Aura Launcher Studio</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Craft live time-of-day skies, animated gradients, or upload a photo—the whole UI adapts.</p>
+        </div>
+      </div>
+
+      <!-- Studio Section Tabs -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-950/70 border border-white/10">
+        <button id="tab-widget-btn" type="button" data-studio-tab="widget" class="studio-tab-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition whitespace-nowrap">
+          KWGT Widgets
+        </button>
+        <button id="tab-wallpaper-btn" type="button" data-studio-tab="wallpaper" class="studio-tab-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition whitespace-nowrap">
+          Wallpaper Studio
+        </button>
+        <button id="tab-calligraphy-btn" type="button" data-studio-tab="calligraphy" class="studio-tab-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition whitespace-nowrap">
+          Calligraphy
+        </button>
+        <button id="tab-launcher-btn" type="button" data-studio-tab="launcher" class="studio-tab-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition whitespace-nowrap">
+          Launcher &amp; Icons
+        </button>
+      </div>
+
+      <!-- TAB: KWGT-STYLE LAYER WIDGET STUDIO (PART 3) -->
+      <div id="panel-widget" class="space-y-3">
+        <!-- Enable / Presets / Backdrop Row -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1">
+            <button type="button" data-kwgt-preset="glass" class="kwgt-preset-btn px-2 py-1 rounded-lg text-[10px] font-medium border theme-btn-idle transition">Glass</button>
+            <button type="button" data-kwgt-preset="editorial" class="kwgt-preset-btn px-2 py-1 rounded-lg text-[10px] font-medium border theme-btn-idle transition">Editorial</button>
+            <button type="button" data-kwgt-preset="status" class="kwgt-preset-btn px-2 py-1 rounded-lg text-[10px] font-medium border theme-btn-idle transition">Status</button>
+          </div>
+          <button id="kwgt-enable-btn" type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition">
+            KWGT: On
+          </button>
+        </div>
+
+        <!-- Add Layer Toolbar -->
+        <div class="grid grid-cols-4 gap-1">
+          <button type="button" data-add-layer="text" class="add-layer-btn px-1.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-idle hover:text-white transition">+ Text</button>
+          <button type="button" data-add-layer="shape" class="add-layer-btn px-1.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-idle hover:text-white transition">+ Shape</button>
+          <button type="button" data-add-layer="icon" class="add-layer-btn px-1.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-idle hover:text-white transition">+ Icon</button>
+          <button type="button" data-add-layer="progress" class="add-layer-btn px-1.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-idle hover:text-white transition">+ Bar</button>
+        </div>
+
+        <!-- Layer Stack List -->
+        <div class="rounded-2xl bg-slate-950/65 border border-white/10 p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] text-slate-400 px-0.5">
+            <span>Layers (drag directly on phone to move)</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-kwgt-bg="none" class="kwgt-bg-btn px-1.5 py-0.5 rounded text-[9px] border transition">Clear</button>
+              <button type="button" data-kwgt-bg="glass" class="kwgt-bg-btn px-1.5 py-0.5 rounded text-[9px] border transition">Glass</button>
+              <button type="button" data-kwgt-bg="dark" class="kwgt-bg-btn px-1.5 py-0.5 rounded text-[9px] border transition">Dark</button>
+            </div>
+          </div>
+          <div id="kwgt-layer-list" class="max-h-[112px] overflow-y-auto no-scrollbar space-y-1"></div>
+        </div>
+
+        <!-- Selected Layer Inspector -->
+        <div id="kwgt-inspector" class="rounded-2xl bg-slate-950/65 border border-white/10 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span id="kwgt-insp-title" class="text-[11px] font-semibold text-white">Layer Inspector</span>
+            <div class="flex items-center gap-1">
+              <button id="kwgt-dup-btn" type="button" title="Duplicate layer" class="px-1.5 py-0.5 rounded-md text-[10px] border theme-btn-idle hover:text-white">Copy</button>
+              <button id="kwgt-up-btn" type="button" title="Bring forward" class="px-1.5 py-0.5 rounded-md text-[10px] border theme-btn-idle hover:text-white">↑</button>
+              <button id="kwgt-down-btn" type="button" title="Send backward" class="px-1.5 py-0.5 rounded-md text-[10px] border theme-btn-idle hover:text-white">↓</button>
+              <button id="kwgt-del-btn" type="button" title="Delete layer" class="px-1.5 py-0.5 rounded-md text-[10px] border theme-btn-idle hover:text-rose-300">✕</button>
+            </div>
+          </div>
+
+          <!-- Type-specific: Text / Formula -->
+          <div id="insp-text-group" class="hidden space-y-1.5">
+            <input id="insp-text-input" type="text" placeholder="Text or $time$ $date$ $bat$..." class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-2.5 py-1.5 text-[11px] text-white focus:outline-none focus:border-white/40" />
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-token="$time$" class="kwgt-token-btn px-1.5 py-0.5 rounded-md text-[9px] border theme-btn-idle hover:text-white">$time$</button>
+              <button type="button" data-token="$date$" class="kwgt-token-btn px-1.5 py-0.5 rounded-md text-[9px] border theme-btn-idle hover:text-white">$date$</button>
+              <button type="button" data-token="$greet$" class="kwgt-token-btn px-1.5 py-0.5 rounded-md text-[9px] border theme-btn-idle hover:text-white">$greet$</button>
+              <button type="button" data-token="$bat$" class="kwgt-token-btn px-1.5 py-0.5 rounded-md text-[9px] border theme-btn-idle hover:text-white">$bat$</button>
+              <button type="button" data-token="$weather$" class="kwgt-token-btn px-1.5 py-0.5 rounded-md text-[9px] border theme-btn-idle hover:text-white">$weather$</button>
+            </div>
+          </div>
+
+          <!-- Type-specific: Shape -->
+          <div id="insp-shape-group" class="hidden flex items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-400">Shape</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-shape-kind="rect" class="kwgt-shape-btn px-2 py-0.5 rounded-lg text-[10px] border transition">Rect</button>
+              <button type="button" data-shape-kind="pill" class="kwgt-shape-btn px-2 py-0.5 rounded-lg text-[10px] border transition">Pill</button>
+              <button type="button" data-shape-kind="circle" class="kwgt-shape-btn px-2 py-0.5 rounded-lg text-[10px] border transition">Circle</button>
+              <button type="button" data-shape-kind="line" class="kwgt-shape-btn px-2 py-0.5 rounded-lg text-[10px] border transition">Line</button>
+            </div>
+          </div>
+
+          <!-- Type-specific: Icon -->
+          <div id="insp-icon-group" class="hidden flex items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-400">Icon</span>
+            <select id="insp-icon-select" class="rounded-lg bg-slate-900 border border-white/15 px-2 py-1 text-[10px] text-white focus:outline-none">
+              <option value="sun">Sun</option>
+              <option value="moon">Moon</option>
+              <option value="cloud-sun">Weather</option>
+              <option value="battery-charging">Battery</option>
+              <option value="music">Music</option>
+              <option value="calendar">Calendar</option>
+              <option value="sparkles">Sparkles</option>
+              <option value="heart">Heart</option>
+              <option value="compass">Compass</option>
+              <option value="flame">Flame</option>
+            </select>
+          </div>
+
+          <!-- Type-specific: Progress Bar -->
+          <div id="insp-progress-group" class="hidden flex items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-400">Metric</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-prog-src="battery" class="kwgt-prog-btn px-2 py-0.5 rounded-lg text-[10px] border transition">Battery</button>
+              <button type="button" data-prog-src="day" class="kwgt-prog-btn px-2 py-0.5 rounded-lg text-[10px] border transition">Day %</button>
+              <button type="button" data-prog-src="custom" class="kwgt-prog-btn px-2 py-0.5 rounded-lg text-[10px] border transition">70%</button>
+            </div>
+          </div>
+
+          <!-- Color Mode Row -->
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-400">Color</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-layer-color="primary" class="kwgt-col-btn px-1.5 py-0.5 rounded-md text-[10px] border transition">Accent 1</button>
+              <button type="button" data-layer-color="secondary" class="kwgt-col-btn px-1.5 py-0.5 rounded-md text-[10px] border transition">Accent 2</button>
+              <button type="button" data-layer-color="white" class="kwgt-col-btn px-1.5 py-0.5 rounded-md text-[10px] border transition">White</button>
+              <input id="insp-custom-color" type="color" value="#ffffff" title="Custom layer color" class="w-5 h-5 rounded cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Position & Size Sliders -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[9px] text-slate-400"><span>X Pos</span><span id="insp-x-val" class="text-slate-200">12px</span></div>
+              <input id="insp-x-slider" type="range" min="0" max="250" value="12" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[9px] text-slate-400"><span>Y Pos</span><span id="insp-y-val" class="text-slate-200">12px</span></div>
+              <input id="insp-y-slider" type="range" min="0" max="125" value="12" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[9px] text-slate-400"><span id="insp-size-name">Size</span><span id="insp-size-val" class="text-slate-200">36</span></div>
+              <input id="insp-size-slider" type="range" min="10" max="240" value="36" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[9px] text-slate-400"><span>Opacity</span><span id="insp-op-val" class="text-slate-200">100%</span></div>
+              <input id="insp-op-slider" type="range" min="10" max="100" value="100" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: WALLPAPER STUDIO (PART 2) -->
+      <div id="panel-wallpaper" class="space-y-4">
+        <!-- Wallpaper Source Sub-Tabs -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-300">Wallpaper Engine</label>
+            <span id="sky-mode-label" class="theme-accent-text text-[11px] font-medium">Auto</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-wp-source="sky" class="wp-source-btn px-1.5 py-1.5 rounded-xl text-[11px] font-medium border transition whitespace-nowrap">Live Sky</button>
+            <button type="button" data-wp-source="gradient" class="wp-source-btn px-1.5 py-1.5 rounded-xl text-[11px] font-medium border transition whitespace-nowrap">Gradient</button>
+            <button type="button" data-wp-source="photo" class="wp-source-btn px-1.5 py-1.5 rounded-xl text-[11px] font-medium border transition whitespace-nowrap">My Photo</button>
+            <button type="button" data-wp-source="video" class="wp-source-btn px-1.5 py-1.5 rounded-xl text-[11px] font-medium border transition whitespace-nowrap">My Video</button>
+          </div>
+        </div>
+
+        <!-- Source A: Live Time-of-Day Sky -->
+        <div id="wp-panel-sky" class="space-y-3">
+          <div id="sky-pills" class="grid grid-cols-5 gap-1.5">
+            <button type="button" data-sky="auto" class="sky-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition">Auto</button>
+            <button type="button" data-sky="dawn" class="sky-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition">Dawn</button>
+            <button type="button" data-sky="day" class="sky-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition">Day</button>
+            <button type="button" data-sky="sunset" class="sky-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition">Sunset</button>
+            <button type="button" data-sky="midnight" class="sky-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition">Night</button>
+          </div>
+
+          <!-- 24-Hour Continuous Time Scrubber -->
+          <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-300 font-medium">24-Hour Sky Scrubber</span>
+              <div class="flex items-center gap-2">
+                <button id="sky-timelapse-btn" type="button" class="px-2 py-0.5 rounded-lg text-[10px] font-medium border theme-btn-idle transition">
+                  ▶ Cycle
+                </button>
+                <span id="sky-hour-label" class="theme-accent-text font-semibold tabular-nums">12:00</span>
+              </div>
+            </div>
+            <input id="sky-hour-slider" type="range" min="0" max="23.75" step="0.25" value="12" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            <div class="flex justify-between text-[9px] text-slate-500">
+              <span>00:00</span>
+              <span>06:00 Dawn</span>
+              <span>12:00 Day</span>
+              <span>18:00 Dusk</span>
+              <span>23:45</span>
+            </div>
+            <!-- Celestial & Cloud Toggles -->
+            <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-white/10">
+              <button id="toggle-celestial-btn" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border transition">
+                <i data-lucide="sun-moon" class="w-3 h-3"></i>
+                <span>Sun &amp; Moon</span>
+              </button>
+              <button id="toggle-clouds-btn" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border transition">
+                <i data-lucide="cloud" class="w-3 h-3"></i>
+                <span>Drifting Clouds</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source B: Custom Animated Gradient Builder -->
+        <div id="wp-panel-gradient" class="hidden space-y-3">
+          <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-3 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-slate-300 font-medium">Mesh Colors</span>
+              <div class="flex items-center gap-1.5">
+                <input id="grad-color-1" type="color" value="#1e1b4b" title="Base color 1" class="w-7 h-7 rounded-lg cursor-pointer" />
+                <input id="grad-color-2" type="color" value="#4f46e5" title="Mid glow color" class="w-7 h-7 rounded-lg cursor-pointer" />
+                <input id="grad-color-3" type="color" value="#06b6d4" title="Accent orb color" class="w-7 h-7 rounded-lg cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Quick Curated Gradient Presets -->
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-grad-preset="aurora" class="grad-preset-btn px-2 py-1 rounded-lg text-[10px] font-medium border theme-btn-idle transition">Aurora</button>
+              <button type="button" data-grad-preset="cyber" class="grad-preset-btn px-2 py-1 rounded-lg text-[10px] font-medium border theme-btn-idle transition">Cyber</button>
+              <button type="button" data-grad-preset="emerald" class="grad-preset-btn px-2 py-1 rounded-lg text-[10px] font-medium border theme-btn-idle transition">Emerald</button>
+              <button type="button" data-grad-preset="solar" class="grad-preset-btn px-2 py-1 rounded-lg text-[10px] font-medium border theme-btn-idle transition">Solar</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Angle</span>
+                  <span id="grad-angle-label" class="text-slate-200 font-medium">155°</span>
+                </div>
+                <input id="grad-angle-slider" type="range" min="0" max="360" value="155" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Drift Speed</span>
+                  <span id="grad-speed-label" class="text-slate-200 font-medium">1.0x</span>
+                </div>
+                <input id="grad-speed-slider" type="range" min="0" max="2.5" step="0.1" value="1.0" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source C: Downloaded Photo Upload -->
+        <div id="wp-panel-photo" class="hidden space-y-2.5">
+          <div class="flex items-center gap-2">
+            <input id="wallpaper-upload-input" type="file" accept="image/*" class="hidden" />
+            <button id="upload-wallpaper-btn" type="button" class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium border transition theme-btn-idle hover:text-white">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span id="upload-btn-label">Upload Downloaded Wallpaper</span>
+            </button>
+            <button id="clear-wallpaper-btn" type="button" title="Remove custom wallpaper" class="hidden px-2.5 py-2.5 rounded-xl text-xs font-medium border theme-btn-idle hover:text-rose-300 transition">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <div id="photo-adjust-box" class="hidden rounded-2xl bg-slate-950/60 border border-white/10 p-3 grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>Photo Blur</span>
+                <span id="blur-value-label" class="text-slate-200 font-medium">0px</span>
+              </div>
+              <input id="photo-blur-slider" type="range" min="0" max="14" value="0" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>Readability Dim</span>
+                <span id="dim-value-label" class="text-slate-200 font-medium">28%</span>
+              </div>
+              <input id="photo-dim-slider" type="range" min="0" max="70" value="28" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Source D: Custom Video Live Wallpaper -->
+        <div id="wp-panel-video" class="hidden space-y-2.5">
+          <div class="flex items-center gap-2">
+            <input id="video-upload-input" type="file" accept="video/*" class="hidden" />
+            <button id="upload-video-btn" type="button" class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium border transition theme-btn-idle hover:text-white">
+              <i data-lucide="film" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span id="upload-video-label">Upload Video Wallpaper</span>
+            </button>
+            <button id="clear-video-btn" type="button" title="Remove video wallpaper" class="hidden px-2.5 py-2.5 rounded-xl text-xs font-medium border theme-btn-idle hover:text-rose-300 transition">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <div id="video-adjust-box" class="hidden rounded-2xl bg-slate-950/60 border border-white/10 p-3 space-y-3">
+            <div class="flex items-center gap-1.5">
+              <button id="video-play-btn" type="button" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-active transition">
+                <i data-lucide="pause" class="w-3 h-3"></i>
+                <span id="video-play-label">Playing</span>
+              </button>
+              <button id="video-live-sync-btn" type="button" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-active transition">
+                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                <span>Live Color Sync</span>
+              </button>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>Playback Speed</span>
+                <span id="video-speed-label" class="text-slate-200 font-medium">1.0x</span>
+              </div>
+              <input id="video-speed-slider" type="range" min="0.25" max="2.0" step="0.05" value="1.0" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Video Blur</span>
+                  <span id="video-blur-label" class="text-slate-200 font-medium">0px</span>
+                </div>
+                <input id="video-blur-slider" type="range" min="0" max="14" value="0" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Readability Dim</span>
+                  <span id="video-dim-label" class="text-slate-200 font-medium">30%</span>
+                </div>
+                <input id="video-dim-slider" type="range" min="0" max="70" value="30" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Atmospheric Particle Effects (Works on all wallpapers!) -->
+        <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-300">Live Atmospheric Effect</label>
+            <span id="fx-mode-label" class="theme-accent-text text-[10px] font-medium">Fireflies</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1">
+            <button type="button" data-fx="none" class="fx-btn px-1.5 py-1.5 rounded-lg text-[10px] font-medium border transition">Off</button>
+            <button type="button" data-fx="stars" class="fx-btn px-1.5 py-1.5 rounded-lg text-[10px] font-medium border transition">Stars</button>
+            <button type="button" data-fx="aurora" class="fx-btn px-1.5 py-1.5 rounded-lg text-[10px] font-medium border transition">Aurora</button>
+            <button type="button" data-fx="rain" class="fx-btn px-1.5 py-1.5 rounded-lg text-[10px] font-medium border transition">Rain</button>
+            <button type="button" data-fx="fireflies" class="fx-btn px-1.5 py-1.5 rounded-lg text-[10px] font-medium border transition">Glow</button>
+          </div>
+          <div id="fx-sliders-row" class="grid grid-cols-2 gap-3 pt-1">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>Density</span>
+                <span id="fx-intensity-label" class="text-slate-200 font-medium">65%</span>
+              </div>
+              <input id="fx-intensity-slider" type="range" min="20" max="100" value="65" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>Speed</span>
+                <span id="fx-speed-label" class="text-slate-200 font-medium">1.0x</span>
+              </div>
+              <input id="fx-speed-slider" type="range" min="0.2" max="2.4" step="0.1" value="1.0" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: CUSTOM CALLIGRAPHY STUDIO -->
+      <div id="panel-calligraphy" class="hidden space-y-3.5">
+        <!-- Calligraphy Mode Toggle: Styled Text vs Freehand Brush -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-cal-mode="text" class="cal-mode-btn px-3 py-1.5 rounded-xl text-[11px] font-medium border transition">
+            Calligraphy Text
+          </button>
+          <button type="button" data-cal-mode="draw" class="cal-mode-btn px-3 py-1.5 rounded-xl text-[11px] font-medium border transition">
+            Freehand Brush
+          </button>
+        </div>
+
+        <!-- Mode A: Calligraphy Typography (Custom Mantra + Clock Styling) -->
+        <div id="cal-panel-text" class="space-y-3">
+          <!-- Global Screen Calligraphy Toggle Banner -->
+          <div class="rounded-2xl bg-slate-950/65 border border-white/10 p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-medium text-white">Apply to Whole Screen</div>
+              <div class="text-[10px] text-slate-400">Changes every app name, clock, date &amp; A–Z strip</div>
+            </div>
+            <button id="cal-whole-screen-btn" type="button" class="px-2.5 py-1.5 rounded-xl text-[10px] font-semibold border transition shrink-0">
+              Whole Screen: On
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-medium text-slate-300">Home Calligraphy Text</label>
+              <button id="cal-clock-sync-btn" type="button" class="px-2 py-0.5 rounded-lg text-[10px] font-medium border transition">
+                Style Clock Too
+              </button>
+            </div>
+            <input id="cal-text-input" type="text" maxlength="48" placeholder="Write a name, mantra, or quote..." class="w-full rounded-xl bg-slate-950/75 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/40" />
+          </div>
+
+          <!-- Font Family Selector -->
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-medium text-slate-400">Calligraphy Script</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-cal-font="Great Vibes" class="cal-font-btn px-2.5 py-1.5 rounded-xl text-sm border transition" style="font-family: 'Great Vibes', cursive;">Great Vibes</button>
+              <button type="button" data-cal-font="Dancing Script" class="cal-font-btn px-2.5 py-1.5 rounded-xl text-xs border transition" style="font-family: 'Dancing Script', cursive;">Dancing Script</button>
+              <button type="button" data-cal-font="Playfair Display" class="cal-font-btn px-2.5 py-1.5 rounded-xl text-xs italic border transition" style="font-family: 'Playfair Display', serif;">Editorial Serif</button>
+              <button type="button" data-cal-font="Cinzel" class="cal-font-btn px-2.5 py-1.5 rounded-xl text-[11px] tracking-wider border transition" style="font-family: 'Cinzel', serif;">Cinzel Classic</button>
+            </div>
+            <div class="flex items-center gap-1.5 pt-0.5">
+              <input id="cal-font-upload-input" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+              <button id="cal-font-upload-btn" type="button" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-idle hover:text-white transition">
+                <i data-lucide="type" class="w-3 h-3 theme-accent-text"></i>
+                <span id="cal-font-upload-label">Upload Custom Font (.ttf / .otf)</span>
+              </button>
+              <button id="cal-font-reset-btn" type="button" title="Reset to clean default font" class="px-2.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-idle hover:text-white transition">
+                Default
+              </button>
+            </div>
+          </div>
+
+          <!-- Ink Finish & Sliders -->
+          <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">Ink Finish</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-cal-ink="adaptive" class="cal-ink-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">Wallpaper</button>
+                <button type="button" data-cal-ink="white" class="cal-ink-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">White</button>
+                <button type="button" data-cal-ink="gold" class="cal-ink-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">Gold</button>
+                <input id="cal-custom-color" type="color" value="#f8fafc" title="Custom ink color" class="w-6 h-6 rounded-md cursor-pointer" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Text Size</span>
+                  <span id="cal-size-label" class="text-slate-200 font-medium">30px</span>
+                </div>
+                <input id="cal-size-slider" type="range" min="18" max="52" value="30" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Glow Depth</span>
+                  <span id="cal-glow-label" class="text-slate-200 font-medium">55%</span>
+                </div>
+                <input id="cal-glow-slider" type="range" min="0" max="100" value="55" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+            </div>
+            <div class="space-y-1 pt-1 border-t border-white/10">
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>All-Screen Calligraphy Scale</span>
+                <span id="cal-scale-label" class="text-slate-200 font-medium">115%</span>
+              </div>
+              <input id="cal-scale-slider" type="range" min="90" max="145" value="115" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode B: Freehand Calligraphy Brush Pad -->
+        <div id="cal-panel-draw" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-300 font-medium">Draw Your Signature / Brush Art</span>
+            <div class="flex items-center gap-1">
+              <button id="cal-undo-btn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-medium border theme-btn-idle transition">Undo</button>
+              <button id="cal-clear-btn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-medium border theme-btn-idle hover:text-rose-300 transition">Clear</button>
+            </div>
+          </div>
+
+          <div class="relative rounded-2xl bg-slate-950/85 border border-white/15 overflow-hidden">
+            <canvas id="cal-draw-canvas" width="340" height="140" class="w-full h-[140px] touch-none cursor-crosshair block"></canvas>
+            <div id="cal-canvas-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] text-slate-500">
+              Draw slowly for thick brush strokes, fast for fine lines
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">Nib Style</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-nib="brush" class="cal-nib-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">Brush</button>
+                <button type="button" data-nib="fountain" class="cal-nib-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">Fountain</button>
+                <button type="button" data-nib="fine" class="cal-nib-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">Fine</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Home Scale</span>
+                  <span id="cal-draw-scale-label" class="text-slate-200 font-medium">85%</span>
+                </div>
+                <input id="cal-draw-scale-slider" type="range" min="40" max="100" value="85" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+              <div class="flex items-end">
+                <button id="cal-show-drawing-btn" type="button" class="w-full px-2.5 py-1.5 rounded-xl text-[10px] font-medium border transition">
+                  Show on Home
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: LAUNCHER & ADAPTIVE ICONS (PART 1) -->
+      <div id="panel-launcher" class="hidden space-y-4">
+        <!-- Icon Style & Wallpaper-Adaptive Customizer -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-300">Icon Style</label>
+            <span id="adaptive-badge" class="theme-accent-text text-[10px] font-medium">Synced to wallpaper</span>
+          </div>
+          <div id="icon-style-group" class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-icon-style="adaptive" class="icon-style-btn px-2 py-2 rounded-xl text-[11px] font-medium border transition">Adaptive</button>
+            <button type="button" data-icon-style="colorful" class="icon-style-btn px-2 py-2 rounded-xl text-[11px] font-medium border transition">Colorful</button>
+            <button type="button" data-icon-style="mono" class="icon-style-btn px-2 py-2 rounded-xl text-[11px] font-medium border transition">Minimal</button>
+            <button type="button" data-icon-style="text" class="icon-style-btn px-1.5 py-2 rounded-xl text-[11px] font-medium border transition whitespace-nowrap">Text Only</button>
+          </div>
+
+          <div id="icon-customizer-box" class="rounded-2xl bg-slate-950/60 border border-slate-800/90 p-3 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">Icon Shape</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-icon-shape="squircle" class="icon-shape-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">Squircle</button>
+                <button type="button" data-icon-shape="circle" class="icon-shape-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">Circle</button>
+                <button type="button" data-icon-shape="square" class="icon-shape-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">Square</button>
+                <button type="button" data-icon-shape="ghost" class="icon-shape-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition">Ghost</button>
+              </div>
+            </div>
+
+            <div id="wallpaper-tone-row" class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">Wallpaper Accent</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-tone="primary" class="icon-tone-btn flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-medium border transition">
+                  <span id="swatch-primary" class="w-2.5 h-2.5 rounded-full"></span>
+                  Primary
+                </button>
+                <button type="button" data-tone="secondary" class="icon-tone-btn flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-medium border transition">
+                  <span id="swatch-secondary" class="w-2.5 h-2.5 rounded-full"></span>
+                  Secondary
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Tint Strength</span>
+                  <span id="tint-value-label" class="text-slate-200 font-medium">75%</span>
+                </div>
+                <input id="icon-tint-slider" type="range" min="15" max="100" value="75" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Icon Size</span>
+                  <span id="size-value-label" class="text-slate-200 font-medium">32px</span>
+                </div>
+                <input id="icon-size-slider" type="range" min="26" max="40" value="32" class="theme-slider w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- List Spacing -->
+        <div class="space-y-2">
+          <label class="text-xs font-medium text-slate-300">List Spacing</label>
+          <div id="density-group" class="grid grid-cols-3 gap-2">
+            <button type="button" data-density="compact" class="density-btn px-3 py-2 rounded-xl text-xs font-medium border transition">Compact</button>
+            <button type="button" data-density="balanced" class="density-btn px-3 py-2 rounded-xl text-xs font-medium border transition">Balanced</button>
+            <button type="button" data-density="airy" class="density-btn px-3 py-2 rounded-xl text-xs font-medium border transition">Airy</button>
+          </div>
+        </div>
+
+        <!-- Favorites Manager -->
+        <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-medium text-slate-200">Pinned Favorites</div>
+            <div id="fav-count-text" class="text-[11px] text-slate-400">6 apps pinned on home</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="toggle-edit-favs-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Edit List
+            </button>
+            <button id="reset-favs-btn" type="button" title="Reset defaults" class="p-1.5 rounded-xl bg-slate-800/70 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700/70 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Status Footer -->
+      <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-2.5 text-[10px] text-slate-400 leading-relaxed flex items-center justify-between gap-2">
+        <span><span class="text-slate-200 font-medium">All 3 Parts Active:</span> Launcher, Live Wallpaper, Calligraphy &amp; KWGT Studio.</span>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    // Curated realistic Android app catalog
+    const APP_CATALOG = [
+      { id: 'amazon', name: 'Amazon', icon: 'shopping-bag', color: '#f59e0b' },
+      { id: 'browser', name: 'Browser', icon: 'globe', color: '#3b82f6' },
+      { id: 'calculator', name: 'Calculator', icon: 'calculator', color: '#14b8a6' },
+      { id: 'calendar', name: 'Calendar', icon: 'calendar', color: '#6366f1' },
+      { id: 'camera', name: 'Camera', icon: 'camera', color: '#ec4899' },
+      { id: 'clock', name: 'Clock', icon: 'clock', color: '#0ea5e9' },
+      { id: 'contacts', name: 'Contacts', icon: 'users', color: '#10b981' },
+      { id: 'discord', name: 'Discord', icon: 'gamepad-2', color: '#818cf8' },
+      { id: 'drive', name: 'Drive', icon: 'hard-drive', color: '#22c55e' },
+      { id: 'files', name: 'Files', icon: 'folder', color: '#f97316' },
+      { id: 'fitness', name: 'Fitness', icon: 'activity', color: '#ef4444' },
+      { id: 'gallery', name: 'Gallery', icon: 'image', color: '#a855f7' },
+      { id: 'gmail', name: 'Gmail', icon: 'mail', color: '#ef4444' },
+      { id: 'instagram', name: 'Instagram', icon: 'aperture', color: '#e11d48' },
+      { id: 'keep', name: 'Keep Notes', icon: 'sticky-note', color: '#eab308' },
+      { id: 'maps', name: 'Maps', icon: 'map-pin', color: '#10b981' },
+      { id: 'messages', name: 'Messages', icon: 'message-circle', color: '#38bdf8' },
+      { id: 'music', name: 'Music', icon: 'music', color: '#f43f5e' },
+      { id: 'notes', name: 'Notes', icon: 'file-text', color: '#f59e0b' },
+      { id: 'phone', name: 'Phone', icon: 'phone', color: '#22c55e' },
+      { id: 'photos', name: 'Photos', icon: 'sun', color: '#fb923c' },
+      { id: 'podcasts', name: 'Podcasts', icon: 'mic', color: '#a855f7' },
+      { id: 'reddit', name: 'Reddit', icon: 'flame', color: '#f97316' },
+      { id: 'settings', name: 'Settings', icon: 'settings', color: '#94a3b8' },
+      { id: 'spotify', name: 'Spotify', icon: 'headphones', color: '#22c55e' },
+      { id: 'telegram', name: 'Telegram', icon: 'send', color: '#0ea5e9' },
+      { id: 'wallet', name: 'Wallet', icon: 'credit-card', color: '#6366f1' },
+      { id: 'weather', name: 'Weather', icon: 'cloud-sun', color: '#38bdf8' },
+      { id: 'whatsapp', name: 'WhatsApp', icon: 'message-square', color: '#10b981' },
+      { id: 'youtube', name: 'YouTube', icon: 'play', color: '#ef4444' },
+      { id: 'zoom', name: 'Zoom', icon: 'video', color: '#2563eb' }
+    ];
+
+    const DEFAULT_FAVS = ['phone', 'messages', 'camera', 'spotify', 'notes', 'browser'];
+
+    const SKY_THEMES = {
+      dawn: {
+        label: 'Dawn',
+        base: 'linear-gradient(155deg, #1e1b4b 0%, #7c2d12 52%, #fb923c 100%)',
+        orb1: '#f472b6',
+        orb2: '#fde047',
+        iconPrimary: [253, 186, 116],   // warm sunrise peach
+        iconSecondary: [244, 114, 182], // soft dawn rose
+        surfaceRgb: [46, 20, 38]
+      },
+      day: {
+        label: 'Daylight',
+        base: 'linear-gradient(155deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%)',
+        orb1: '#7dd3fc',
+        orb2: '#34d399',
+        iconPrimary: [186, 230, 253],   // crisp sky ice
+        iconSecondary: [110, 231, 183], // fresh daylight mint
+        surfaceRgb: [10, 34, 54]
+      },
+      sunset: {
+        label: 'Golden Dusk',
+        base: 'linear-gradient(155deg, #1e1b4b 0%, #881337 52%, #ea580c 100%)',
+        orb1: '#f43f5e',
+        orb2: '#fbbf24',
+        iconPrimary: [251, 191, 36],    // golden amber
+        iconSecondary: [251, 113, 133], // dusk coral
+        surfaceRgb: [48, 16, 32]
+      },
+      midnight: {
+        label: 'Midnight',
+        base: 'linear-gradient(155deg, #020617 0%, #0f172a 55%, #1e1b4b 100%)',
+        orb1: '#4f46e5',
+        orb2: '#0ea5e9',
+        iconPrimary: [165, 180, 252],   // soft indigo glow
+        iconSecondary: [56, 189, 248],  // cool starlight cyan
+        surfaceRgb: [15, 23, 42]
+      }
+    };
+
+    const GRADIENT_PRESETS = {
+      aurora:  { c1: '#071b2e', c2: '#0f766e', c3: '#818cf8', angle: 150, name: 'Aurora' },
+      cyber:   { c1: '#1a0b2e', c2: '#9d174d', c3: '#38bdf8', angle: 140, name: 'Cyber' },
+      emerald: { c1: '#052e16', c2: '#047857', c3: '#34d399', angle: 165, name: 'Emerald' },
+      solar:   { c1: '#27091b', c2: '#c2410c', c3: '#fbbf24', angle: 135, name: 'Solar' }
+    };
+
+    const state = {
+      studioTab: 'widget',      // 'widget' | 'wallpaper' | 'calligraphy' | 'launcher'
+      kwgtEnabled: true,
+      kwgtBg: 'glass',          // 'none' | 'glass' | 'dark'
+      kwgtSelectedId: 'l-clock',
+      kwgtLayers: [
+        { id: 'l-pill', type: 'shape', shape: 'pill', x: 10, y: 12, w: 68, h: 22, opacity: 24, colorMode: 'primary', customColor: '#ffffff', visible: true },
+        { id: 'l-icon', type: 'icon', icon: 'cloud-sun', x: 18, y: 16, size: 14, opacity: 95, colorMode: 'primary', customColor: '#ffffff', visible: true },
+        { id: 'l-temp', type: 'text', text: '22°', x: 38, y: 15, size: 12, weight: 600, opacity: 95, colorMode: 'white', customColor: '#ffffff', visible: true },
+        { id: 'l-clock', type: 'text', text: '$time$', x: 10, y: 38, size: 46, weight: 300, opacity: 100, colorMode: 'white', customColor: '#ffffff', visible: true },
+        { id: 'l-date', type: 'text', text: '$date$ · $greet$', x: 12, y: 92, size: 12, weight: 500, opacity: 82, colorMode: 'primary', customColor: '#ffffff', visible: true },
+        { id: 'l-bar', type: 'progress', source: 'day', x: 12, y: 116, w: 180, h: 5, opacity: 90, colorMode: 'primary', customColor: '#ffffff', visible: true }
+      ],
+      calMode: 'text',          // 'text' | 'draw'
+      calText: 'Stay Present',
+      calFont: 'Dancing Script',
+      calCustomFontName: '',
+      calWholeScreen: true,
+      calTextScale: 115,
+      calApplyClock: true,
+      calInk: 'adaptive',       // 'adaptive' | 'white' | 'gold' | 'custom'
+      calCustomColor: '#f8fafc',
+      calSize: 30,
+      calGlow: 55,
+      calNib: 'brush',          // 'brush' | 'fountain' | 'fine'
+      calShowDrawing: true,
+      calDrawScale: 85,
+      calStrokes: [],           // array of stroke point lists
+      wpSource: 'sky',        // 'sky' | 'gradient' | 'photo'
+      view: 'home',           // 'home' | 'letter'
+      activeLetter: '★',
+      favorites: [...DEFAULT_FAVS],
+      iconStyle: 'adaptive',  // 'adaptive' | 'colorful' | 'mono' | 'text'
+      iconShape: 'squircle',  // 'squircle' | 'circle' | 'square' | 'ghost'
+      iconTone: 'primary',    // 'primary' | 'secondary'
+      iconTint: 75,           // 15..100
+      iconSize: 32,           // 26..40
+      density: 'balanced',    // 'compact' | 'balanced' | 'airy'
+      skyMode: 'auto',        // 'auto' | 'dawn' | 'day' | 'sunset' | 'midnight' | 'scrub' | 'custom'
+      skyHour: new Date().getHours() + new Date().getMinutes() / 60,
+      skyCelestial: true,     // Moving Sun & Moon
+      skyClouds: true,        // Soft drifting clouds
+      skyTimelapse: false,    // Smooth 24h cycle preview
+      gradColors: ['#071b2e', '#0f766e', '#818cf8'],
+      gradAngle: 150,
+      gradSpeed: 1.0,
+      fxMode: 'fireflies',    // 'none' | 'stars' | 'aurora' | 'rain' | 'fireflies'
+      fxIntensity: 65,
+      fxSpeed: 1.0,
+      customWallpaper: null,  // { dataUrl, name, iconPrimary, iconSecondary, surfaceRgb }
+      photoBlur: 0,
+      photoDim: 28,
+      customVideo: null,      // { objectUrl, name, iconPrimary, iconSecondary, surfaceRgb }
+      videoPlaying: true,
+      videoSpeed: 1.0,
+      videoBlur: 0,
+      videoDim: 30,
+      videoLiveSync: true,
+      editFavorites: false,
+      searchOpen: false,
+      searchQuery: '',
+      isScrubbing: false
+    };
+
+    // Load persisted preferences safely
+    try {
+      const saved = JSON.parse(localStorage.getItem('aura_launcher_p2') || localStorage.getItem('aura_launcher_p1') || 'null');
+      if (saved) {
+        if (Array.isArray(saved.favorites) && saved.favorites.length) state.favorites = saved.favorites;
+        if (saved.iconStyle) state.iconStyle = saved.iconStyle;
+        if (saved.iconShape) state.iconShape = saved.iconShape;
+        if (saved.iconTone) state.iconTone = saved.iconTone;
+        if (typeof saved.iconTint === 'number') state.iconTint = saved.iconTint;
+        if (typeof saved.iconSize === 'number') state.iconSize = saved.iconSize;
+        if (saved.density) state.density = saved.density;
+        if (saved.skyMode && saved.skyMode !== 'custom') state.skyMode = saved.skyMode;
+        if (saved.wpSource && saved.wpSource !== 'photo') state.wpSource = saved.wpSource;
+        if (Array.isArray(saved.gradColors) && saved.gradColors.length === 3) state.gradColors = saved.gradColors;
+        if (typeof saved.gradAngle === 'number') state.gradAngle = saved.gradAngle;
+        if (typeof saved.gradSpeed === 'number') state.gradSpeed = saved.gradSpeed;
+        if (saved.fxMode) state.fxMode = saved.fxMode;
+        if (typeof saved.fxIntensity === 'number') state.fxIntensity = saved.fxIntensity;
+        if (typeof saved.fxSpeed === 'number') state.fxSpeed = saved.fxSpeed;
+        if (typeof saved.skyCelestial === 'boolean') state.skyCelestial = saved.skyCelestial;
+        if (typeof saved.skyClouds === 'boolean') state.skyClouds = saved.skyClouds;
+        if (typeof saved.calText === 'string') state.calText = saved.calText;
+        if (saved.calFont) state.calFont = saved.calFont;
+        if (typeof saved.calApplyClock === 'boolean') state.calApplyClock = saved.calApplyClock;
+        if (typeof saved.calWholeScreen === 'boolean') state.calWholeScreen = saved.calWholeScreen;
+        if (typeof saved.calTextScale === 'number') state.calTextScale = saved.calTextScale;
+        if (saved.calInk) state.calInk = saved.calInk;
+        if (saved.calCustomColor) state.calCustomColor = saved.calCustomColor;
+        if (typeof saved.calSize === 'number') state.calSize = saved.calSize;
+        if (typeof saved.calGlow === 'number') state.calGlow = saved.calGlow;
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('aura_launcher_p2', JSON.stringify({
+          favorites: state.favorites,
+          iconStyle: state.iconStyle,
+          iconShape: state.iconShape,
+          iconTone: state.iconTone,
+          iconTint: state.iconTint,
+          iconSize: state.iconSize,
+          density: state.density,
+          skyMode: state.skyMode === 'custom' ? 'auto' : state.skyMode,
+          wpSource: (state.wpSource === 'photo' || state.wpSource === 'video') ? 'sky' : state.wpSource,
+          gradColors: state.gradColors,
+          gradAngle: state.gradAngle,
+          gradSpeed: state.gradSpeed,
+          fxMode: state.fxMode,
+          fxIntensity: state.fxIntensity,
+          fxSpeed: state.fxSpeed,
+          skyCelestial: state.skyCelestial,
+          skyClouds: state.skyClouds,
+          calText: state.calText,
+          calFont: state.calFont,
+          calApplyClock: state.calApplyClock,
+          calWholeScreen: state.calWholeScreen,
+          calTextScale: state.calTextScale,
+          calInk: state.calInk,
+          calCustomColor: state.calCustomColor,
+          calSize: state.calSize,
+          calGlow: state.calGlow
+        }));
+      } catch (_) {}
+    }
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#6366f1').replace('#', '');
+      const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function lerpRgb(c1, c2, t) {
+      return [
+        Math.round(lerp(c1[0], c2[0], t)),
+        Math.round(lerp(c1[1], c2[1], t)),
+        Math.round(lerp(c1[2], c2[2], t))
+      ];
+    }
+
+    function liftForUi([r, g, b]) {
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (lum < 130) {
+        const boost = (145 - lum) * 0.72;
+        return [
+          Math.min(255, Math.round(r + boost)),
+          Math.min(255, Math.round(g + boost)),
+          Math.min(255, Math.round(b + boost))
+        ];
+      }
+      return [r, g, b];
+    }
+
+    // Continuous 24-hour sky keyframes
+    const SKY_KEYFRAMES = [
+      { h: 0,  c1: [2, 6, 23],     c2: [15, 23, 42],   c3: [30, 27, 75],   o1: [79, 70, 229],  o2: [14, 165, 233], p: [165, 180, 252], s: [56, 189, 248],  surf: [15, 23, 42], name: 'Midnight' },
+      { h: 5,  c1: [18, 16, 52],   c2: [67, 20, 62],   c3: [154, 52, 18],  o1: [236, 72, 153], o2: [251, 146, 60], p: [253, 186, 116], s: [244, 114, 182], surf: [42, 18, 36], name: 'Pre-Dawn' },
+      { h: 7,  c1: [30, 27, 75],   c2: [124, 45, 18],  c3: [251, 146, 60], o1: [244, 114, 182],o2: [253, 224, 71], p: [253, 186, 116], s: [244, 114, 182], surf: [46, 20, 38], name: 'Dawn' },
+      { h: 12, c1: [12, 74, 110],  c2: [2, 132, 199],  c3: [56, 189, 248], o1: [125, 211, 252],o2: [52, 211, 153], p: [186, 230, 253], s: [110, 231, 183], surf: [10, 34, 54], name: 'Daylight' },
+      { h: 17, c1: [30, 41, 90],   c2: [159, 18, 57],  c3: [245, 158, 11], o1: [251, 113, 133],o2: [251, 191, 36], p: [251, 191, 36],  s: [251, 113, 133], surf: [48, 16, 32], name: 'Golden Hour' },
+      { h: 19.5,c1:[24, 16, 62],   c2: [136, 19, 55],  c3: [234, 88, 12],  o1: [244, 63, 94],  o2: [251, 191, 36], p: [251, 191, 36],  s: [251, 113, 133], surf: [44, 15, 32], name: 'Dusk' },
+      { h: 22, c1: [2, 6, 23],     c2: [15, 23, 42],   c3: [30, 27, 75],   o1: [79, 70, 229],  o2: [14, 165, 233], p: [165, 180, 252], s: [56, 189, 248],  surf: [15, 23, 42], name: 'Night' },
+      { h: 24, c1: [2, 6, 23],     c2: [15, 23, 42],   c3: [30, 27, 75],   o1: [79, 70, 229],  o2: [14, 165, 233], p: [165, 180, 252], s: [56, 189, 248],  surf: [15, 23, 42], name: 'Midnight' }
+    ];
+
+    function getInterpolatedSkyTheme(hour) {
+      const h = ((hour % 24) + 24) % 24;
+      let a = SKY_KEYFRAMES[0], b = SKY_KEYFRAMES[1];
+      for (let i = 0; i < SKY_KEYFRAMES.length - 1; i++) {
+        if (h >= SKY_KEYFRAMES[i].h && h <= SKY_KEYFRAMES[i + 1].h) {
+          a = SKY_KEYFRAMES[i];
+          b = SKY_KEYFRAMES[i + 1];
+          break;
+        }
+      }
+      const span = Math.max(0.01, b.h - a.h);
+      const t = (h - a.h) / span;
+      const c1 = lerpRgb(a.c1, b.c1, t);
+      const c2 = lerpRgb(a.c2, b.c2, t);
+      const c3 = lerpRgb(a.c3, b.c3, t);
+      const o1 = lerpRgb(a.o1, b.o1, t);
+      const o2 = lerpRgb(a.o2, b.o2, t);
+      const p = lerpRgb(a.p, b.p, t);
+      const s = lerpRgb(a.s, b.s, t);
+      const surf = lerpRgb(a.surf, b.surf, t);
+      return {
+        label: t < 0.5 ? a.name : b.name,
+        base: `linear-gradient(155deg, rgb(${c1.join(',')}) 0%, rgb(${c2.join(',')}) 52%, rgb(${c3.join(',')}) 100%)`,
+        orb1: `rgb(${o1.join(',')})`,
+        orb2: `rgb(${o2.join(',')})`,
+        iconPrimary: p,
+        iconSecondary: s,
+        surfaceRgb: surf
+      };
+    }
+
+    function formatHour(h) {
+      const hrs = Math.floor(h) % 24;
+      const mins = Math.round((h - Math.floor(h)) * 60) % 60;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+    }
+
+    function getActiveSkyTheme() {
+      if (state.wpSource === 'video' && state.customVideo) {
+        return {
+          label: state.customVideo.name || 'Live Video',
+          base: 'linear-gradient(155deg, #090d16 0%, #0f172a 100%)',
+          orb1: `rgb(${state.customVideo.iconPrimary.join(',')})`,
+          orb2: `rgb(${state.customVideo.iconSecondary.join(',')})`,
+          iconPrimary: state.customVideo.iconPrimary,
+          iconSecondary: state.customVideo.iconSecondary,
+          surfaceRgb: state.customVideo.surfaceRgb
+        };
+      }
+      if (state.wpSource === 'photo' && state.customWallpaper) {
+        return {
+          label: state.customWallpaper.name || 'Custom Photo',
+          base: 'linear-gradient(155deg, #090d16 0%, #0f172a 100%)',
+          orb1: `rgb(${state.customWallpaper.iconPrimary.join(',')})`,
+          orb2: `rgb(${state.customWallpaper.iconSecondary.join(',')})`,
+          iconPrimary: state.customWallpaper.iconPrimary,
+          iconSecondary: state.customWallpaper.iconSecondary,
+          surfaceRgb: state.customWallpaper.surfaceRgb
+        };
+      }
+      if (state.wpSource === 'gradient') {
+        const [c1, c2, c3] = state.gradColors;
+        const rgb1 = hexToRgb(c1);
+        const rgb2 = hexToRgb(c2);
+        const rgb3 = hexToRgb(c3);
+        const surfaceRgb = [
+          Math.max(10, Math.min(54, Math.round((rgb1[0] + rgb2[0]) * 0.14))),
+          Math.max(12, Math.min(54, Math.round((rgb1[1] + rgb2[1]) * 0.14))),
+          Math.max(18, Math.min(62, Math.round((rgb1[2] + rgb2[2]) * 0.16)))
+        ];
+        return {
+          label: 'Custom Mesh',
+          base: `linear-gradient(${state.gradAngle}deg, ${c1} 0%, ${c2} 54%, ${c3} 100%)`,
+          orb1: c2,
+          orb2: c3,
+          iconPrimary: liftForUi(rgb3),
+          iconSecondary: liftForUi(rgb2),
+          surfaceRgb
+        };
+      }
+      if (state.skyMode === 'scrub') {
+        return getInterpolatedSkyTheme(state.skyHour);
+      }
+      if (state.skyMode === 'auto') {
+        const now = new Date();
+        return getInterpolatedSkyTheme(now.getHours() + now.getMinutes() / 60);
+      }
+      return SKY_THEMES[state.skyMode] || SKY_THEMES.midnight;
+    }
+
+    // Extract Material You-inspired Primary, Secondary, and Ambient Surface colors from any image or video frame
+    function extractPaletteFromDrawable(drawable) {
+      const canvas = document.createElement('canvas');
+      const size = 48;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(drawable, 0, 0, size, size);
+      const data = ctx.getImageData(0, 0, size, size).data;
+
+      const buckets = new Map();
+      let sumR = 0, sumG = 0, sumB = 0, count = 0;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const a = data[i + 3];
+        if (a < 128) continue;
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        sumR += r; sumG += g; sumB += b; count++;
+
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const lum = (max + min) / 2;
+        const sat = max === min ? 0 : (max - min) / (255 - Math.abs(max + min - 255));
+
+        const qr = Math.round(r / 24) * 24;
+        const qg = Math.round(g / 24) * 24;
+        const qb = Math.round(b / 24) * 24;
+        const key = `${qr},${qg},${qb}`;
+        const prev = buckets.get(key) || { r: 0, g: 0, b: 0, n: 0, satSum: 0, lumSum: 0 };
+        prev.r += r; prev.g += g; prev.b += b;
+        prev.n += 1;
+        prev.satSum += sat;
+        prev.lumSum += lum;
+        buckets.set(key, prev);
+      }
+
+      const candidates = Array.from(buckets.values()).map(c => {
+        const avgR = Math.round(c.r / c.n);
+        const avgG = Math.round(c.g / c.n);
+        const avgB = Math.round(c.b / c.n);
+        const avgSat = c.satSum / c.n;
+        const avgLum = c.lumSum / c.n;
+        const lumScore = 1 - Math.abs(avgLum - 155) / 160;
+        const score = c.n * (0.25 + avgSat * 2.4) * Math.max(0.2, lumScore);
+        return { rgb: [avgR, avgG, avgB], score };
+      }).sort((a, b) => b.score - a.score);
+
+      const rawPrimary = candidates[0] ? candidates[0].rgb : [148, 163, 184];
+      const primary = liftForUi(rawPrimary);
+
+      let rawSecondary = null;
+      for (let i = 1; i < candidates.length; i++) {
+        const [cr, cg, cb] = candidates[i].rgb;
+        const dist = Math.hypot(cr - rawPrimary[0], cg - rawPrimary[1], cb - rawPrimary[2]);
+        if (dist > 75) {
+          rawSecondary = candidates[i].rgb;
+          break;
+        }
+      }
+      if (!rawSecondary) {
+        rawSecondary = [
+          Math.min(255, Math.round(primary[2] * 0.9 + 30)),
+          Math.min(255, Math.round(primary[0] * 0.9 + 25)),
+          Math.min(255, Math.round(primary[1] * 0.9 + 35))
+        ];
+      }
+      const secondary = liftForUi(rawSecondary);
+
+      const avgR = count ? sumR / count : 15;
+      const avgG = count ? sumG / count : 23;
+      const avgB = count ? sumB / count : 42;
+      const surfaceRgb = [
+        Math.max(10, Math.min(54, Math.round(avgR * 0.24))),
+        Math.max(12, Math.min(54, Math.round(avgG * 0.24))),
+        Math.max(18, Math.min(62, Math.round(avgB * 0.26)))
+      ];
+
+      return { iconPrimary: primary, iconSecondary: secondary, surfaceRgb };
+    }
+
+    function extractPaletteFromImage(dataUrl, callback) {
+      const img = new Image();
+      img.onload = () => {
+        callback(extractPaletteFromDrawable(img));
+      };
+      img.src = dataUrl;
+    }
+
+    function applyWholeUiTheme(theme) {
+      const root = document.documentElement;
+      const accent = state.iconTone === 'secondary' ? theme.iconSecondary : theme.iconPrimary;
+      const accent2 = state.iconTone === 'secondary' ? theme.iconPrimary : theme.iconSecondary;
+      const surface = theme.surfaceRgb || [15, 23, 42];
+      root.style.setProperty('--accent-rgb', accent.join(', '));
+      root.style.setProperty('--accent2-rgb', accent2.join(', '));
+      root.style.setProperty('--surface-rgb', surface.join(', '));
+
+      // Subtle harmonized tint on the clock & date widget + sync Calligraphy ink
+      const clockEl = document.getElementById('widget-clock');
+      clockEl.style.textShadow = `0 4px 24px rgba(${accent.join(',')}, 0.42)`;
+      renderCalligraphy();
+      renderKwgtWidget();
+    }
+
+    function getCalligraphyColor() {
+      if (state.calInk === 'white') return '#ffffff';
+      if (state.calInk === 'gold') return '#fcd34d';
+      if (state.calInk === 'custom') return state.calCustomColor;
+      const theme = getActiveSkyTheme();
+      const accent = state.iconTone === 'secondary' ? theme.iconSecondary : theme.iconPrimary;
+      return `rgb(${accent[0]}, ${accent[1]}, ${accent[2]})`;
+    }
+
+    function renderCalligraphy() {
+      const textEl = document.getElementById('home-calligraphy-text');
+      const clockEl = document.getElementById('widget-clock');
+      const drawImg = document.getElementById('home-calligraphy-drawing');
+      if (!textEl || !clockEl) return;
+
+      const color = getCalligraphyColor();
+      const glowAlpha = (state.calGlow / 100 * 0.72).toFixed(2);
+      const fontStack = state.calFont === 'Inter'
+        ? "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+        : state.calFont === 'UserCustomCalligraphy'
+          ? "'UserCustomCalligraphy', 'Brush Script MT', cursive"
+          : state.calFont === 'Playfair Display'
+            ? "'Playfair Display', Georgia, serif"
+            : state.calFont === 'Cinzel'
+              ? "'Cinzel', 'Times New Roman', serif"
+              : `'${state.calFont}', 'Brush Script MT', 'Segoe Script', cursive`;
+
+      // Apply or clear Whole-Screen Calligraphy on the phone frame
+      const phoneScreen = document.getElementById('phone-screen');
+      const root = document.documentElement;
+      if (state.calWholeScreen && state.calFont !== 'Inter') {
+        root.style.setProperty('--phone-font', fontStack);
+        root.style.setProperty('--phone-font-style', state.calFont === 'Playfair Display' ? 'italic' : 'normal');
+        root.style.setProperty('--phone-letter-spacing', state.calFont === 'Cinzel' ? '0.05em' : '0.01em');
+        root.style.setProperty('--phone-text-scale', String((state.calTextScale / 100).toFixed(2)));
+        phoneScreen.classList.add('global-calligraphy');
+      } else {
+        root.style.setProperty('--phone-font', "'Inter', -apple-system, BlinkMacSystemFont, sans-serif");
+        root.style.setProperty('--phone-font-style', 'normal');
+        root.style.setProperty('--phone-letter-spacing', '0em');
+        root.style.setProperty('--phone-text-scale', '1');
+        phoneScreen.classList.remove('global-calligraphy');
+      }
+
+      if (state.calText.trim()) {
+        textEl.textContent = state.calText;
+        textEl.style.fontFamily = fontStack;
+        textEl.style.fontSize = `${state.calSize}px`;
+        textEl.style.fontStyle = state.calFont === 'Playfair Display' ? 'italic' : 'normal';
+        textEl.style.color = color;
+        textEl.style.textShadow = state.calGlow > 0
+          ? `0 2px ${Math.round(8 + state.calGlow * 0.2)}px rgba(0,0,0,0.45), 0 0 ${Math.round(state.calGlow * 0.28)}px ${color}`
+          : 'none';
+        textEl.classList.remove('hidden');
+      } else {
+        textEl.classList.add('hidden');
+      }
+
+      if (state.calApplyClock || (state.calWholeScreen && state.calFont !== 'Inter')) {
+        clockEl.style.fontFamily = fontStack;
+        clockEl.style.fontStyle = state.calFont === 'Playfair Display' ? 'italic' : 'normal';
+        clockEl.style.color = color;
+        clockEl.style.letterSpacing = state.calFont === 'Cinzel' ? '0.06em' : '0em';
+      } else {
+        clockEl.style.fontFamily = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+        clockEl.style.fontStyle = 'normal';
+        clockEl.style.color = '#ffffff';
+        clockEl.style.letterSpacing = '-0.025em';
+      }
+
+      // Sync hand-drawn brush artwork to home screen
+      if (drawImg) {
+        if (state.calShowDrawing && state.calStrokes.length > 0) {
+          const padCanvas = document.getElementById('cal-draw-canvas');
+          if (padCanvas) {
+            drawImg.src = padCanvas.toDataURL('image/png');
+            drawImg.style.width = `${state.calDrawScale}%`;
+            drawImg.classList.remove('hidden');
+          }
+        } else {
+          drawImg.classList.add('hidden');
+        }
+      }
+    }
+
+    function redrawCalPad() {
+      const canvas = document.getElementById('cal-draw-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const hint = document.getElementById('cal-canvas-hint');
+      if (hint) hint.classList.toggle('hidden', state.calStrokes.length > 0);
+
+      for (const stroke of state.calStrokes) {
+        if (!stroke.points.length) continue;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = stroke.color;
+        ctx.shadowColor = stroke.color;
+        ctx.shadowBlur = stroke.nib === 'brush' ? 5 : 2;
+
+        if (stroke.points.length === 1) {
+          ctx.fillStyle = stroke.color;
+          ctx.beginPath();
+          ctx.arc(stroke.points[0].x, stroke.points[0].y, stroke.points[0].w * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+
+        for (let i = 1; i < stroke.points.length; i++) {
+          const p0 = stroke.points[i - 1];
+          const p1 = stroke.points[i];
+          ctx.beginPath();
+          ctx.lineWidth = p1.w;
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+      }
+      ctx.shadowBlur = 0;
+      renderCalligraphy();
+    }
+
+    // ===== PART 3: KWGT-STYLE LAYER WIDGET ENGINE =====
+    const KWGT_PRESETS = {
+      glass: {
+        bg: 'glass',
+        layers: [
+          { id: 'l-pill', type: 'shape', shape: 'pill', x: 10, y: 12, w: 68, h: 22, opacity: 24, colorMode: 'primary', customColor: '#ffffff', visible: true },
+          { id: 'l-icon', type: 'icon', icon: 'cloud-sun', x: 18, y: 16, size: 14, opacity: 95, colorMode: 'primary', customColor: '#ffffff', visible: true },
+          { id: 'l-temp', type: 'text', text: '22°', x: 38, y: 15, size: 12, weight: 600, opacity: 95, colorMode: 'white', customColor: '#ffffff', visible: true },
+          { id: 'l-clock', type: 'text', text: '$time$', x: 10, y: 38, size: 46, weight: 300, opacity: 100, colorMode: 'white', customColor: '#ffffff', visible: true },
+          { id: 'l-date', type: 'text', text: '$date$ · $greet$', x: 12, y: 92, size: 12, weight: 500, opacity: 82, colorMode: 'primary', customColor: '#ffffff', visible: true },
+          { id: 'l-bar', type: 'progress', source: 'day', x: 12, y: 116, w: 180, h: 5, opacity: 90, colorMode: 'primary', customColor: '#ffffff', visible: true }
+        ]
+      },
+      editorial: {
+        bg: 'none',
+        layers: [
+          { id: 'e-greet', type: 'text', text: '$greet$', x: 4, y: 8, size: 15, weight: 500, opacity: 90, colorMode: 'primary', customColor: '#ffffff', visible: true },
+          { id: 'e-clock', type: 'text', text: '$time$', x: 2, y: 28, size: 54, weight: 300, opacity: 100, colorMode: 'white', customColor: '#ffffff', visible: true },
+          { id: 'e-line', type: 'shape', shape: 'line', x: 4, y: 92, w: 130, h: 2, opacity: 75, colorMode: 'primary', customColor: '#ffffff', visible: true },
+          { id: 'e-date', type: 'text', text: '$date$ · $weather$', x: 4, y: 102, size: 12, weight: 400, opacity: 85, colorMode: 'white', customColor: '#ffffff', visible: true }
+        ]
+      },
+      status: {
+        bg: 'dark',
+        layers: [
+          { id: 's-clock', type: 'text', text: '$time$', x: 14, y: 14, size: 38, weight: 600, opacity: 100, colorMode: 'white', customColor: '#ffffff', visible: true },
+          { id: 's-day', type: 'text', text: '$day$', x: 14, y: 60, size: 13, weight: 500, opacity: 85, colorMode: 'primary', customColor: '#ffffff', visible: true },
+          { id: 's-bat-i', type: 'icon', icon: 'battery-charging', x: 14, y: 88, size: 15, opacity: 95, colorMode: 'secondary', customColor: '#ffffff', visible: true },
+          { id: 's-bat-t', type: 'text', text: 'Battery $bat$', x: 36, y: 88, size: 12, weight: 500, opacity: 90, colorMode: 'white', customColor: '#ffffff', visible: true },
+          { id: 's-bar', type: 'progress', source: 'battery', x: 14, y: 112, w: 210, h: 6, opacity: 95, colorMode: 'secondary', customColor: '#ffffff', visible: true }
+        ]
+      }
+    };
+
+    function resolveKwgtFormula(raw) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const hr = now.getHours();
+      const greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+      const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      const dayStr = now.toLocaleDateString('en-US', { weekday: 'long' });
+      return String(raw || '')
+        .replace(/\$time\$/g, `${hh}:${mm}`)
+        .replace(/\$sec\$/g, ss)
+        .replace(/\$date\$/g, dateStr)
+        .replace(/\$day\$/g, dayStr)
+        .replace(/\$greet\$/g, greet)
+        .replace(/\$bat\$/g, '88%')
+        .replace(/\$weather\$/g, 'Clear 22°');
+    }
+
+    function getLayerColor(layer) {
+      const theme = getActiveSkyTheme();
+      if (layer.colorMode === 'primary') return `rgb(${theme.iconPrimary.join(',')})`;
+      if (layer.colorMode === 'secondary') return `rgb(${theme.iconSecondary.join(',')})`;
+      if (layer.colorMode === 'custom') return layer.customColor || '#ffffff';
+      return '#ffffff';
+    }
+
+    function getSelectedLayer() {
+      return state.kwgtLayers.find(l => l.id === state.kwgtSelectedId) || state.kwgtLayers[0] || null;
+    }
+
+    function renderKwgtWidget() {
+      const classicWrap = document.getElementById('classic-clock-wrap');
+      const canvasWrap = document.getElementById('kwgt-canvas-wrap');
+      const canvas = document.getElementById('kwgt-canvas');
+      if (!classicWrap || !canvasWrap || !canvas) return;
+
+      classicWrap.classList.toggle('hidden', state.kwgtEnabled);
+      canvasWrap.classList.toggle('hidden', !state.kwgtEnabled);
+      if (!state.kwgtEnabled) return;
+
+      canvasWrap.classList.toggle('kwgt-editing', state.studioTab === 'widget');
+      if (state.kwgtBg === 'glass') {
+        canvasWrap.style.background = 'rgba(255,255,255,0.10)';
+        canvasWrap.style.backdropFilter = 'blur(14px)';
+        canvasWrap.style.border = '1px solid rgba(255,255,255,0.16)';
+      } else if (state.kwgtBg === 'dark') {
+        canvasWrap.style.background = 'rgba(2,6,23,0.52)';
+        canvasWrap.style.backdropFilter = 'blur(14px)';
+        canvasWrap.style.border = '1px solid rgba(var(--accent-rgb),0.28)';
+      } else {
+        canvasWrap.style.background = 'transparent';
+        canvasWrap.style.backdropFilter = 'none';
+        canvasWrap.style.border = '1px solid transparent';
+      }
+
+      const now = new Date();
+      const dayPct = Math.round(((now.getHours() * 60 + now.getMinutes()) / 1440) * 100);
+
+      canvas.innerHTML = state.kwgtLayers.filter(l => l.visible).map(layer => {
+        const col = getLayerColor(layer);
+        const op = (layer.opacity / 100).toFixed(2);
+        const selCls = layer.id === state.kwgtSelectedId ? 'kwgt-selected' : '';
+        const basePos = `left:${layer.x}px; top:${layer.y}px; opacity:${op};`;
+
+        if (layer.type === 'text') {
+          const resolved = resolveKwgtFormula(layer.text);
+          return `<div class="kwgt-layer ${selCls} whitespace-nowrap leading-none" data-layer-id="${layer.id}" style="${basePos} font-size:${layer.size}px; font-weight:${layer.weight || 400}; color:${col}; text-shadow:0 2px 12px rgba(0,0,0,0.35);">${resolved}</div>`;
+        }
+        if (layer.type === 'shape') {
+          const radius = layer.shape === 'circle' ? '9999px' : layer.shape === 'pill' ? '9999px' : layer.shape === 'line' ? '4px' : '10px';
+          const h = layer.shape === 'circle' ? layer.w : layer.shape === 'line' ? Math.max(2, Math.min(6, layer.h || 2)) : (layer.h || 28);
+          return `<div class="kwgt-layer ${selCls}" data-layer-id="${layer.id}" style="${basePos} width:${layer.w}px; height:${h}px; border-radius:${radius}; background:${col};"></div>`;
+        }
+        if (layer.type === 'icon') {
+          return `<div class="kwgt-layer ${selCls} flex items-center justify-center" data-layer-id="${layer.id}" style="${basePos} color:${col};"><i data-lucide="${layer.icon || 'sparkles'}" style="width:${layer.size}px; height:${layer.size}px;"></i></div>`;
+        }
+        if (layer.type === 'progress') {
+          const pct = layer.source === 'battery' ? 88 : layer.source === 'day' ? dayPct : 70;
+          return `<div class="kwgt-layer ${selCls} overflow-hidden rounded-full" data-layer-id="${layer.id}" style="${basePos} width:${layer.w}px; height:${layer.h || 5}px; background:rgba(255,255,255,0.18);"><div style="width:${pct}%; height:100%; background:${col}; border-radius:9999px;"></div></div>`;
+        }
+        return '';
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderKwgtEditorUI() {
+      const listEl = document.getElementById('kwgt-layer-list');
+      if (!listEl) return;
+
+      const enableBtn = document.getElementById('kwgt-enable-btn');
+      enableBtn.textContent = state.kwgtEnabled ? 'KWGT: On' : 'KWGT: Off';
+      enableBtn.className = state.kwgtEnabled
+        ? 'px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition theme-btn-active'
+        : 'px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition theme-btn-idle';
+
+      document.querySelectorAll('.kwgt-bg-btn').forEach(btn => {
+        const active = btn.dataset.kwgtBg === state.kwgtBg;
+        btn.className = active
+          ? 'kwgt-bg-btn px-1.5 py-0.5 rounded text-[9px] border transition theme-btn-active'
+          : 'kwgt-bg-btn px-1.5 py-0.5 rounded text-[9px] border transition theme-btn-idle';
+      });
+
+      listEl.innerHTML = state.kwgtLayers.map((l) => {
+        const active = l.id === state.kwgtSelectedId;
+        const label = l.type === 'text' ? (l.text || 'Text') : l.type === 'shape' ? `Shape (${l.shape})` : l.type === 'icon' ? `Icon (${l.icon})` : `Bar (${l.source})`;
+        return `
+          <div data-select-layer="${l.id}" class="kwgt-layer-row flex items-center justify-between gap-2 px-2 py-1 rounded-lg cursor-pointer text-[11px] border transition ${active ? 'theme-btn-active' : 'bg-slate-900/50 border-transparent text-slate-300 hover:bg-white/5'}">
+            <span class="truncate">${label}</span>
+            <button type="button" data-vis-layer="${l.id}" class="kwgt-vis-btn text-[10px] px-1 rounded hover:bg-white/10 ${l.visible ? 'text-white/80' : 'text-slate-500'}">${l.visible ? 'Hide' : 'Show'}</button>
+          </div>
+        `;
+      }).join('');
+
+      const sel = getSelectedLayer();
+      const insp = document.getElementById('kwgt-inspector');
+      if (!sel) {
+        insp.classList.add('opacity-40', 'pointer-events-none');
+        return;
+      }
+      insp.classList.remove('opacity-40', 'pointer-events-none');
+      state.kwgtSelectedId = sel.id;
+
+      document.getElementById('kwgt-insp-title').textContent = `Edit ${sel.type.charAt(0).toUpperCase() + sel.type.slice(1)}`;
+      document.getElementById('insp-text-group').classList.toggle('hidden', sel.type !== 'text');
+      document.getElementById('insp-shape-group').classList.toggle('hidden', sel.type !== 'shape');
+      document.getElementById('insp-icon-group').classList.toggle('hidden', sel.type !== 'icon');
+      document.getElementById('insp-progress-group').classList.toggle('hidden', sel.type !== 'progress');
+
+      if (sel.type === 'text') {
+        const inp = document.getElementById('insp-text-input');
+        if (document.activeElement !== inp) inp.value = sel.text || '';
+      }
+      if (sel.type === 'shape') {
+        document.querySelectorAll('.kwgt-shape-btn').forEach(btn => {
+          btn.className = btn.dataset.shapeKind === sel.shape
+            ? 'kwgt-shape-btn px-2 py-0.5 rounded-lg text-[10px] border transition theme-btn-active'
+            : 'kwgt-shape-btn px-2 py-0.5 rounded-lg text-[10px] border transition theme-btn-idle';
+        });
+      }
+      if (sel.type === 'icon') {
+        document.getElementById('insp-icon-select').value = sel.icon || 'sparkles';
+      }
+      if (sel.type === 'progress') {
+        document.querySelectorAll('.kwgt-prog-btn').forEach(btn => {
+          btn.className = btn.dataset.progSrc === sel.source
+            ? 'kwgt-prog-btn px-2 py-0.5 rounded-lg text-[10px] border transition theme-btn-active'
+            : 'kwgt-prog-btn px-2 py-0.5 rounded-lg text-[10px] border transition theme-btn-idle';
+        });
+      }
+
+      document.querySelectorAll('.kwgt-col-btn').forEach(btn => {
+        btn.className = btn.dataset.layerColor === sel.colorMode
+          ? 'kwgt-col-btn px-1.5 py-0.5 rounded-md text-[10px] border transition theme-btn-active'
+          : 'kwgt-col-btn px-1.5 py-0.5 rounded-md text-[10px] border transition theme-btn-idle';
+      });
+      document.getElementById('insp-custom-color').value = sel.customColor || '#ffffff';
+
+      document.getElementById('insp-x-slider').value = String(sel.x);
+      document.getElementById('insp-x-val').textContent = `${sel.x}px`;
+      document.getElementById('insp-y-slider').value = String(sel.y);
+      document.getElementById('insp-y-val').textContent = `${sel.y}px`;
+
+      const sizeSlider = document.getElementById('insp-size-slider');
+      const isBox = sel.type === 'shape' || sel.type === 'progress';
+      sizeSlider.min = isBox ? '16' : '10';
+      sizeSlider.max = isBox ? '240' : '64';
+      const curSize = isBox ? sel.w : sel.size;
+      sizeSlider.value = String(curSize);
+      document.getElementById('insp-size-name').textContent = isBox ? 'Width' : 'Size';
+      document.getElementById('insp-size-val').textContent = `${curSize}px`;
+
+      document.getElementById('insp-op-slider').value = String(sel.opacity);
+      document.getElementById('insp-op-val').textContent = `${sel.opacity}%`;
+    }
+
+    function getAdaptiveRgb() {
+      const theme = getActiveSkyTheme();
+      const baseRgb = state.iconTone === 'secondary' ? theme.iconSecondary : theme.iconPrimary;
+      const t = Math.max(0, Math.min(1, state.iconTint / 100));
+      // Blend from pure white (255,255,255) toward wallpaper accent based on tint slider
+      const r = Math.round(255 * (1 - t) + baseRgb[0] * t);
+      const g = Math.round(255 * (1 - t) + baseRgb[1] * t);
+      const b = Math.round(255 * (1 - t) + baseRgb[2] * t);
+      return { r, g, b };
+    }
+
+    function getIconShapeClass() {
+      if (state.iconShape === 'circle') return 'rounded-full';
+      if (state.iconShape === 'square') return 'rounded-md';
+      return 'rounded-xl';
+    }
+
+    // Build available alphabet index (★ + unique starting letters)
+    const LETTERS = ['★', ...Array.from(new Set(APP_CATALOG.map(a => a.name[0].toUpperCase()))).sort()];
+
+    function getAutoSkyKey() {
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 9) return 'dawn';
+      if (hour >= 9 && hour < 17) return 'day';
+      if (hour >= 17 && hour < 21) return 'sunset';
+      return 'midnight';
+    }
+
+    function applyWallpaper() {
+      const theme = getActiveSkyTheme();
+      const isCustom = state.wpSource === 'photo' && !!state.customWallpaper;
+      const isVideo = state.wpSource === 'video' && !!state.customVideo;
+
+      // Apply orb animation speed
+      const orb1 = document.getElementById('wallpaper-orb-1');
+      const orb2 = document.getElementById('wallpaper-orb-2');
+      const speed = state.wpSource === 'gradient' ? state.gradSpeed : 1.0;
+      if (speed <= 0.05) {
+        orb1.classList.add('orb-paused');
+        orb2.classList.add('orb-paused');
+      } else {
+        orb1.classList.remove('orb-paused');
+        orb2.classList.remove('orb-paused');
+        document.documentElement.style.setProperty('--orb1-dur', `${(16 / speed).toFixed(1)}s`);
+        document.documentElement.style.setProperty('--orb2-dur', `${(21 / speed).toFixed(1)}s`);
+      }
+
+      document.getElementById('wallpaper-base').style.background = theme.base;
+      document.getElementById('wallpaper-orb-1').style.background = theme.orb1;
+      document.getElementById('wallpaper-orb-2').style.background = theme.orb2;
+      document.getElementById('wallpaper-orb-1').classList.toggle('hidden', isCustom || isVideo);
+      document.getElementById('wallpaper-orb-2').classList.toggle('hidden', isCustom || isVideo);
+
+      const photoEl = document.getElementById('wallpaper-photo');
+      const dimEl = document.getElementById('wallpaper-dim');
+      const photoAdjustBox = document.getElementById('photo-adjust-box');
+      const clearBtn = document.getElementById('clear-wallpaper-btn');
+      const uploadLabel = document.getElementById('upload-btn-label');
+
+      const videoEl = document.getElementById('wallpaper-video');
+      const videoAdjustBox = document.getElementById('video-adjust-box');
+      const clearVideoBtn = document.getElementById('clear-video-btn');
+      const uploadVideoLabel = document.getElementById('upload-video-label');
+
+      if (isVideo) {
+        photoEl.classList.add('hidden');
+        photoEl.style.backgroundImage = '';
+        photoAdjustBox.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        uploadLabel.textContent = 'Upload Downloaded Wallpaper';
+
+        if (videoEl.src !== state.customVideo.objectUrl) {
+          videoEl.src = state.customVideo.objectUrl;
+        }
+        videoEl.playbackRate = state.videoSpeed;
+        videoEl.style.filter = `blur(${state.videoBlur}px)`;
+        videoEl.classList.remove('hidden');
+        if (state.videoPlaying) {
+          videoEl.play().catch(() => {});
+        } else {
+          videoEl.pause();
+        }
+        const dimAlpha = (state.videoDim / 100).toFixed(2);
+        dimEl.style.background = `linear-gradient(180deg, rgba(0,0,0,${Math.min(0.85, Number(dimAlpha) + 0.12)}) 0%, rgba(0,0,0,${dimAlpha}) 50%, rgba(0,0,0,${Math.min(0.9, Number(dimAlpha) + 0.2)}) 100%)`;
+        videoAdjustBox.classList.remove('hidden');
+        clearVideoBtn.classList.remove('hidden');
+        uploadVideoLabel.textContent = 'Change Video Wallpaper';
+      } else if (isCustom) {
+        videoEl.classList.add('hidden');
+        videoEl.pause();
+        videoAdjustBox.classList.toggle('hidden', !state.customVideo);
+        clearVideoBtn.classList.toggle('hidden', !state.customVideo);
+
+        photoEl.style.backgroundImage = `url("${state.customWallpaper.dataUrl}")`;
+        photoEl.style.filter = `blur(${state.photoBlur}px)`;
+        photoEl.classList.remove('hidden');
+        const dimAlpha = (state.photoDim / 100).toFixed(2);
+        dimEl.style.background = `linear-gradient(180deg, rgba(0,0,0,${Math.min(0.85, Number(dimAlpha) + 0.12)}) 0%, rgba(0,0,0,${dimAlpha}) 50%, rgba(0,0,0,${Math.min(0.9, Number(dimAlpha) + 0.2)}) 100%)`;
+        photoAdjustBox.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+        uploadLabel.textContent = 'Change Downloaded Wallpaper';
+      } else {
+        videoEl.classList.add('hidden');
+        videoEl.pause();
+        photoEl.classList.add('hidden');
+        photoEl.style.backgroundImage = '';
+        dimEl.style.background = '';
+        photoAdjustBox.classList.toggle('hidden', !state.customWallpaper);
+        clearBtn.classList.toggle('hidden', !state.customWallpaper);
+        uploadLabel.textContent = state.customWallpaper ? 'Change Downloaded Wallpaper' : 'Upload Downloaded Wallpaper';
+        videoAdjustBox.classList.toggle('hidden', !state.customVideo);
+        clearVideoBtn.classList.toggle('hidden', !state.customVideo);
+        uploadVideoLabel.textContent = state.customVideo ? 'Change Video Wallpaper' : 'Upload Video Wallpaper';
+      }
+
+      // Adapt the ENTIRE UI theme (backdrop, panels, sliders, badges, scrubber, buttons)
+      applyWholeUiTheme(theme);
+
+      const labelEl = document.getElementById('sky-mode-label');
+      labelEl.textContent = state.skyMode === 'auto' ? `Auto (${theme.label})` : theme.label;
+
+      // Update live extracted wallpaper color swatches
+      const [pr, pg, pb] = theme.iconPrimary;
+      const [sr, sg, sb] = theme.iconSecondary;
+      document.getElementById('swatch-primary').style.background = `rgb(${pr}, ${pg}, ${pb})`;
+      document.getElementById('swatch-secondary').style.background = `rgb(${sr}, ${sg}, ${sb})`;
+
+      document.querySelectorAll('.sky-btn').forEach(btn => {
+        const active = btn.dataset.sky === state.skyMode;
+        btn.className = active
+          ? 'sky-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition theme-btn-active'
+          : 'sky-btn px-2 py-1.5 rounded-xl text-[11px] font-medium border transition theme-btn-idle';
+      });
+
+      document.getElementById('photo-blur-slider').value = String(state.photoBlur);
+      document.getElementById('blur-value-label').textContent = `${state.photoBlur}px`;
+      document.getElementById('photo-dim-slider').value = String(state.photoDim);
+      document.getElementById('dim-value-label').textContent = `${state.photoDim}%`;
+
+      renderControlButtons();
+      renderAppList();
+      if (state.searchOpen) renderSearchResults();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const timeStr = `${hh}:${mm}`;
+      document.getElementById('status-time').textContent = timeStr;
+      document.getElementById('widget-clock').textContent = timeStr;
+
+      const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      document.getElementById('widget-date').textContent = `${dateStr} · Clear 22°`;
+      renderKwgtWidget();
+    }
+
+    function getPaddingClass() {
+      if (state.density === 'compact') return 'py-1.5';
+      if (state.density === 'airy') return 'py-3';
+      return 'py-2.5';
+    }
+
+    function renderAppRow(app, showPinButton) {
+      const isFav = state.favorites.includes(app.id);
+      const pad = getPaddingClass();
+
+      let iconMarkup = '';
+      const boxSize = state.iconSize;
+      const glyphSize = Math.round(boxSize * 0.5);
+      const shapeCls = getIconShapeClass();
+      const isGhost = state.iconShape === 'ghost';
+
+      if (state.iconStyle === 'adaptive') {
+        const { r, g, b } = getAdaptiveRgb();
+        const bgStyle = isGhost
+          ? 'background: transparent; border: 1px solid transparent;'
+          : `background: rgba(${r}, ${g}, ${b}, 0.22); border: 1px solid rgba(${r}, ${g}, ${b}, 0.48); box-shadow: 0 2px 10px rgba(${r}, ${g}, ${b}, 0.14);`;
+        iconMarkup = `
+          <span class="${shapeCls} flex items-center justify-center shrink-0 transition-all duration-300" style="width:${boxSize}px; height:${boxSize}px; ${bgStyle} color: rgb(${r}, ${g}, ${b});">
+            <i data-lucide="${app.icon}" style="width:${glyphSize}px; height:${glyphSize}px;"></i>
+          </span>`;
+      } else if (state.iconStyle === 'colorful') {
+        const bgStyle = isGhost
+          ? 'background: transparent; border: 1px solid transparent;'
+          : `background: ${app.color}26; border: 1px solid ${app.color}55;`;
+        iconMarkup = `
+          <span class="${shapeCls} flex items-center justify-center shrink-0 shadow-sm transition-all duration-300" style="width:${boxSize}px; height:${boxSize}px; ${bgStyle} color: ${app.color}">
+            <i data-lucide="${app.icon}" style="width:${glyphSize}px; height:${glyphSize}px;"></i>
+          </span>`;
+      } else if (state.iconStyle === 'mono') {
+        const bgStyle = isGhost
+          ? 'background: transparent; border: 1px solid transparent;'
+          : 'background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);';
+        iconMarkup = `
+          <span class="${shapeCls} flex items-center justify-center shrink-0 text-white/90 transition-all duration-300" style="width:${boxSize}px; height:${boxSize}px; ${bgStyle}">
+            <i data-lucide="${app.icon}" style="width:${glyphSize}px; height:${glyphSize}px;"></i>
+          </span>`;
+      }
+
+      const pinMarkup = showPinButton
+        ? `<button type="button" data-pin-id="${app.id}" class="pin-btn ml-auto px-2 py-1 rounded-lg text-[10px] font-medium ${isFav ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40' : 'bg-white/10 text-white/70 hover:text-white'} transition">
+            ${isFav ? 'Pinned' : 'Pin'}
+          </button>`
+        : '';
+
+      return `
+        <div class="app-row flex items-center gap-3.5 ${pad} px-2.5 -mx-2.5 rounded-2xl hover:bg-white/10 cursor-pointer" data-launch-id="${app.id}">
+          ${iconMarkup}
+          <span class="text-[15px] font-normal text-white/95 tracking-tight truncate">${app.name}</span>
+          ${pinMarkup}
+        </div>
+      `;
+    }
+
+    function renderAppList() {
+      const container = document.getElementById('app-list');
+      const letterHeader = document.getElementById('letter-header');
+      const starterWidget = document.getElementById('starter-widget');
+      const editPill = document.getElementById('edit-fav-pill');
+
+      editPill.classList.toggle('hidden', !state.editFavorites);
+
+      if (state.view === 'home') {
+        letterHeader.classList.add('hidden');
+        letterHeader.classList.remove('flex');
+        starterWidget.classList.remove('hidden');
+        container.classList.add('justify-center');
+
+        const appsToShow = state.editFavorites
+          ? APP_CATALOG
+          : state.favorites.map(id => APP_CATALOG.find(a => a.id === id)).filter(Boolean);
+
+        if (state.editFavorites) {
+          container.classList.remove('justify-center');
+        }
+
+        if (!appsToShow.length) {
+          container.innerHTML = `<div class="text-xs text-white/60 py-6">No favorites pinned yet. Click "Edit List" to pin apps.</div>`;
+        } else {
+          container.innerHTML = appsToShow.map(app => renderAppRow(app, state.editFavorites)).join('');
+        }
+      } else {
+        starterWidget.classList.add('hidden');
+        letterHeader.classList.remove('hidden');
+        letterHeader.classList.add('flex');
+        document.getElementById('active-letter-badge').textContent = state.activeLetter;
+        container.classList.remove('justify-center');
+
+        const matching = APP_CATALOG.filter(a => a.name[0].toUpperCase() === state.activeLetter);
+        container.innerHTML = matching.map(app => renderAppRow(app, true)).join('');
+      }
+
+      document.getElementById('fav-count-text').textContent = `${state.favorites.length} apps pinned on home`;
+      document.getElementById('toggle-edit-favs-btn').textContent = state.editFavorites ? 'Done Editing' : 'Edit List';
+      lucide.createIcons();
+    }
+
+    function renderScrubber() {
+      const nav = document.getElementById('alpha-scrubber');
+      nav.innerHTML = LETTERS.map((ch, idx) => `
+        <span data-letter="${ch}" data-index="${idx}" class="alpha-char text-[10px] leading-none font-medium text-white/60 w-full text-center py-0.5 select-none">
+          ${ch}
+        </span>
+      `).join('');
+      highlightScrubber(state.activeLetter);
+    }
+
+    function highlightScrubber(letter) {
+      const activeIdx = LETTERS.indexOf(letter);
+      document.querySelectorAll('.alpha-char').forEach((el, idx) => {
+        el.classList.remove('active', 'near');
+        if (idx === activeIdx) el.classList.add('active');
+        else if (Math.abs(idx - activeIdx) === 1 && state.isScrubbing) el.classList.add('near');
+      });
+    }
+
+    function selectLetter(letter, clientY) {
+      if (!letter) return;
+      state.activeLetter = letter;
+      if (letter === '★') {
+        state.view = 'home';
+      } else {
+        state.view = 'letter';
+      }
+      highlightScrubber(letter);
+      renderAppList();
+
+      const bubble = document.getElementById('scrub-bubble');
+      if (state.isScrubbing && typeof clientY === 'number') {
+        const screenRect = document.getElementById('phone-screen').getBoundingClientRect();
+        const relY = Math.max(80, Math.min(screenRect.height - 90, clientY - screenRect.top));
+        bubble.style.top = `${relY}px`;
+        bubble.textContent = letter;
+        bubble.style.opacity = '1';
+      }
+    }
+
+    function handleScrubPointer(e) {
+      const scrubber = document.getElementById('alpha-scrubber');
+      const rect = scrubber.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(0.999, (e.clientY - rect.top) / rect.height));
+      const idx = Math.floor(ratio * LETTERS.length);
+      selectLetter(LETTERS[idx], e.clientY);
+    }
+
+    function renderControlButtons() {
+      document.querySelectorAll('.icon-style-btn').forEach(btn => {
+        const active = btn.dataset.iconStyle === state.iconStyle;
+        btn.className = active
+          ? 'icon-style-btn px-1.5 py-2 rounded-xl text-[11px] font-medium border transition whitespace-nowrap theme-btn-active'
+          : 'icon-style-btn px-1.5 py-2 rounded-xl text-[11px] font-medium border transition whitespace-nowrap theme-btn-idle';
+      });
+
+      document.querySelectorAll('.icon-shape-btn').forEach(btn => {
+        const active = btn.dataset.iconShape === state.iconShape;
+        btn.className = active
+          ? 'icon-shape-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition theme-btn-active'
+          : 'icon-shape-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition theme-btn-idle';
+      });
+
+      document.querySelectorAll('.icon-tone-btn').forEach(btn => {
+        const active = btn.dataset.tone === state.iconTone;
+        btn.className = active
+          ? 'icon-tone-btn flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-medium border transition theme-btn-active'
+          : 'icon-tone-btn flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-medium border transition theme-btn-idle';
+      });
+
+      const customizerBox = document.getElementById('icon-customizer-box');
+      customizerBox.classList.toggle('hidden', state.iconStyle === 'text');
+
+      const toneRow = document.getElementById('wallpaper-tone-row');
+      toneRow.classList.toggle('opacity-40', state.iconStyle !== 'adaptive');
+      toneRow.classList.toggle('pointer-events-none', state.iconStyle !== 'adaptive');
+
+      const tintSlider = document.getElementById('icon-tint-slider');
+      tintSlider.value = String(state.iconTint);
+      tintSlider.disabled = state.iconStyle !== 'adaptive';
+      document.getElementById('tint-value-label').textContent = `${state.iconTint}%`;
+
+      const sizeSlider = document.getElementById('icon-size-slider');
+      sizeSlider.value = String(state.iconSize);
+      document.getElementById('size-value-label').textContent = `${state.iconSize}px`;
+
+      document.getElementById('adaptive-badge').classList.toggle('hidden', state.iconStyle !== 'adaptive');
+
+      document.querySelectorAll('.density-btn').forEach(btn => {
+        const active = btn.dataset.density === state.density;
+        btn.className = active
+          ? 'density-btn px-3 py-2 rounded-xl text-xs font-medium border transition theme-btn-active'
+          : 'density-btn px-3 py-2 rounded-xl text-xs font-medium border transition theme-btn-idle';
+      });
+
+      // Sync Studio Tabs
+      document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+        const active = btn.dataset.studioTab === state.studioTab;
+        btn.className = active
+          ? 'studio-tab-btn px-2 py-2 rounded-xl text-[11px] font-medium border transition whitespace-nowrap theme-btn-active'
+          : 'studio-tab-btn px-2 py-2 rounded-xl text-[11px] font-medium border transition whitespace-nowrap border-transparent text-slate-400 hover:text-white';
+      });
+      document.getElementById('panel-widget').classList.toggle('hidden', state.studioTab !== 'widget');
+      document.getElementById('panel-wallpaper').classList.toggle('hidden', state.studioTab !== 'wallpaper');
+      document.getElementById('panel-calligraphy').classList.toggle('hidden', state.studioTab !== 'calligraphy');
+      document.getElementById('panel-launcher').classList.toggle('hidden', state.studioTab !== 'launcher');
+      renderKwgtWidget();
+      renderKwgtEditorUI();
+
+      // Sync Calligraphy Studio controls
+      document.querySelectorAll('.cal-mode-btn').forEach(btn => {
+        const active = btn.dataset.calMode === state.calMode;
+        btn.className = active
+          ? 'cal-mode-btn px-3 py-1.5 rounded-xl text-[11px] font-medium border transition theme-btn-active'
+          : 'cal-mode-btn px-3 py-1.5 rounded-xl text-[11px] font-medium border transition theme-btn-idle';
+      });
+      document.getElementById('cal-panel-text').classList.toggle('hidden', state.calMode !== 'text');
+      document.getElementById('cal-panel-draw').classList.toggle('hidden', state.calMode !== 'draw');
+
+      const calInput = document.getElementById('cal-text-input');
+      if (document.activeElement !== calInput) calInput.value = state.calText;
+
+      const wholeBtn = document.getElementById('cal-whole-screen-btn');
+      wholeBtn.textContent = state.calWholeScreen ? 'Whole Screen: On' : 'Whole Screen: Off';
+      wholeBtn.className = state.calWholeScreen
+        ? 'px-2.5 py-1.5 rounded-xl text-[10px] font-semibold border transition shrink-0 theme-btn-active'
+        : 'px-2.5 py-1.5 rounded-xl text-[10px] font-semibold border transition shrink-0 theme-btn-idle';
+
+      const clockSyncBtn = document.getElementById('cal-clock-sync-btn');
+      clockSyncBtn.className = state.calApplyClock
+        ? 'px-2 py-0.5 rounded-lg text-[10px] font-medium border transition theme-btn-active'
+        : 'px-2 py-0.5 rounded-lg text-[10px] font-medium border transition theme-btn-idle';
+
+      document.getElementById('cal-scale-slider').value = String(state.calTextScale);
+      document.getElementById('cal-scale-label').textContent = `${state.calTextScale}%`;
+      document.getElementById('cal-font-upload-label').textContent = state.calCustomFontName
+        ? `Font: ${state.calCustomFontName}`
+        : 'Upload Custom Font (.ttf / .otf)';
+
+      document.querySelectorAll('.cal-font-btn').forEach(btn => {
+        const active = btn.dataset.calFont === state.calFont;
+        btn.className = active
+          ? 'cal-font-btn px-2.5 py-1.5 rounded-xl border transition theme-btn-active'
+          : 'cal-font-btn px-2.5 py-1.5 rounded-xl border transition theme-btn-idle';
+      });
+
+      document.querySelectorAll('.cal-ink-btn').forEach(btn => {
+        const active = btn.dataset.calInk === state.calInk;
+        btn.className = active
+          ? 'cal-ink-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition theme-btn-active'
+          : 'cal-ink-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition theme-btn-idle';
+      });
+
+      document.getElementById('cal-custom-color').value = state.calCustomColor;
+      document.getElementById('cal-size-slider').value = String(state.calSize);
+      document.getElementById('cal-size-label').textContent = `${state.calSize}px`;
+      document.getElementById('cal-glow-slider').value = String(state.calGlow);
+      document.getElementById('cal-glow-label').textContent = `${state.calGlow}%`;
+
+      document.querySelectorAll('.cal-nib-btn').forEach(btn => {
+        const active = btn.dataset.nib === state.calNib;
+        btn.className = active
+          ? 'cal-nib-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition theme-btn-active'
+          : 'cal-nib-btn px-2 py-1 rounded-lg text-[10px] font-medium border transition theme-btn-idle';
+      });
+
+      document.getElementById('cal-draw-scale-slider').value = String(state.calDrawScale);
+      document.getElementById('cal-draw-scale-label').textContent = `${state.calDrawScale}%`;
+      const showDrawBtn = document.getElementById('cal-show-drawing-btn');
+      showDrawBtn.textContent = state.calShowDrawing ? 'Shown on Home' : 'Hidden on Home';
+      showDrawBtn.className = state.calShowDrawing
+        ? 'w-full px-2.5 py-1.5 rounded-xl text-[10px] font-medium border transition theme-btn-active'
+        : 'w-full px-2.5 py-1.5 rounded-xl text-[10px] font-medium border transition theme-btn-idle';
+
+      // Sync Wallpaper Source Sub-Tabs
+      document.querySelectorAll('.wp-source-btn').forEach(btn => {
+        const active = btn.dataset.wpSource === state.wpSource;
+        btn.className = active
+          ? 'wp-source-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium border transition theme-btn-active'
+          : 'wp-source-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium border transition theme-btn-idle';
+      });
+      document.getElementById('wp-panel-sky').classList.toggle('hidden', state.wpSource !== 'sky');
+      document.getElementById('wp-panel-gradient').classList.toggle('hidden', state.wpSource !== 'gradient');
+      document.getElementById('wp-panel-photo').classList.toggle('hidden', state.wpSource !== 'photo');
+      document.getElementById('wp-panel-video').classList.toggle('hidden', state.wpSource !== 'video');
+
+      // Sync Video Live Wallpaper controls
+      const vPlayBtn = document.getElementById('video-play-btn');
+      const vPlayLabel = document.getElementById('video-play-label');
+      vPlayLabel.textContent = state.videoPlaying ? 'Playing' : 'Paused';
+      vPlayBtn.className = state.videoPlaying
+        ? 'flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-active transition'
+        : 'flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-idle transition';
+
+      const vSyncBtn = document.getElementById('video-live-sync-btn');
+      vSyncBtn.className = state.videoLiveSync
+        ? 'flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-active transition'
+        : 'flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border theme-btn-idle transition';
+
+      document.getElementById('video-speed-slider').value = String(state.videoSpeed);
+      document.getElementById('video-speed-label').textContent = `${state.videoSpeed.toFixed(2)}x`;
+      document.getElementById('video-blur-slider').value = String(state.videoBlur);
+      document.getElementById('video-blur-label').textContent = `${state.videoBlur}px`;
+      document.getElementById('video-dim-slider').value = String(state.videoDim);
+      document.getElementById('video-dim-label').textContent = `${state.videoDim}%`;
+
+      // Sync 24h Sky Scrubber & Celestial/Cloud toggles
+      const skyHourSlider = document.getElementById('sky-hour-slider');
+      skyHourSlider.value = String(state.skyHour);
+      document.getElementById('sky-hour-label').textContent = formatHour(state.skyHour);
+
+      const celBtn = document.getElementById('toggle-celestial-btn');
+      celBtn.className = state.skyCelestial
+        ? 'flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border transition theme-btn-active'
+        : 'flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border transition theme-btn-idle';
+
+      const cldBtn = document.getElementById('toggle-clouds-btn');
+      cldBtn.className = state.skyClouds
+        ? 'flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border transition theme-btn-active'
+        : 'flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-medium border transition theme-btn-idle';
+
+      const tlBtn = document.getElementById('sky-timelapse-btn');
+      tlBtn.textContent = state.skyTimelapse ? '⏸ Pause' : '▶ Cycle';
+      tlBtn.className = state.skyTimelapse
+        ? 'px-2 py-0.5 rounded-lg text-[10px] font-medium border transition theme-btn-active'
+        : 'px-2 py-0.5 rounded-lg text-[10px] font-medium border transition theme-btn-idle';
+
+      // Sync Gradient Builder inputs
+      document.getElementById('grad-color-1').value = state.gradColors[0];
+      document.getElementById('grad-color-2').value = state.gradColors[1];
+      document.getElementById('grad-color-3').value = state.gradColors[2];
+      document.getElementById('grad-angle-slider').value = String(state.gradAngle);
+      document.getElementById('grad-angle-label').textContent = `${state.gradAngle}°`;
+      document.getElementById('grad-speed-slider').value = String(state.gradSpeed);
+      document.getElementById('grad-speed-label').textContent = `${state.gradSpeed.toFixed(1)}x`;
+
+      // Sync Live Atmospheric FX buttons & sliders
+      const fxNames = { none: 'Off', stars: 'Starfield', aurora: 'Aurora Waves', rain: 'Glass Rain', fireflies: 'Fireflies' };
+      document.getElementById('fx-mode-label').textContent = fxNames[state.fxMode] || 'Off';
+      document.querySelectorAll('.fx-btn').forEach(btn => {
+        const active = btn.dataset.fx === state.fxMode;
+        btn.className = active
+          ? 'fx-btn px-1.5 py-1.5 rounded-lg text-[10px] font-medium border transition theme-btn-active'
+          : 'fx-btn px-1.5 py-1.5 rounded-lg text-[10px] font-medium border transition theme-btn-idle';
+      });
+      document.getElementById('fx-sliders-row').classList.toggle('opacity-40', state.fxMode === 'none');
+      document.getElementById('fx-sliders-row').classList.toggle('pointer-events-none', state.fxMode === 'none');
+      document.getElementById('fx-intensity-slider').value = String(state.fxIntensity);
+      document.getElementById('fx-intensity-label').textContent = `${state.fxIntensity}%`;
+      document.getElementById('fx-speed-slider').value = String(state.fxSpeed);
+      document.getElementById('fx-speed-label').textContent = `${state.fxSpeed.toFixed(1)}x`;
+    }
+
+    function openAppModal(appId) {
+      const app = APP_CATALOG.find(a => a.id === appId);
+      if (!app) return;
+      const modal = document.getElementById('app-launch-modal');
+      const iconWrap = document.getElementById('launch-icon-wrap');
+      if (state.iconStyle === 'adaptive') {
+        const { r, g, b } = getAdaptiveRgb();
+        iconWrap.style.background = `rgba(${r}, ${g}, ${b}, 0.22)`;
+        iconWrap.style.border = `1px solid rgba(${r}, ${g}, ${b}, 0.55)`;
+        iconWrap.style.color = `rgb(${r}, ${g}, ${b})`;
+      } else {
+        iconWrap.style.background = `${app.color}28`;
+        iconWrap.style.border = `1px solid ${app.color}66`;
+        iconWrap.style.color = app.color;
+      }
+      iconWrap.innerHTML = `<i data-lucide="${app.icon}" class="w-8 h-8"></i>`;
+      document.getElementById('launch-app-name').textContent = app.name;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function toggleFavorite(appId) {
+      if (state.favorites.includes(appId)) {
+        state.favorites = state.favorites.filter(id => id !== appId);
+      } else {
+        state.favorites = [...state.favorites, appId];
+      }
+      saveState();
+      renderAppList();
+    }
+
+    function renderSearchResults() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const matches = q
+        ? APP_CATALOG.filter(a => a.name.toLowerCase().includes(q))
+        : APP_CATALOG.slice(0, 8);
+
+      const container = document.getElementById('search-results');
+      if (!matches.length) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">No apps matching "${state.searchQuery}"</div>`;
+        return;
+      }
+      container.innerHTML = matches.map(app => renderAppRow(app, true)).join('');
+      lucide.createIcons();
+    }
+
+    function bindEvents() {
+      // Scrubber pointer drag & click
+      const scrubber = document.getElementById('alpha-scrubber');
+      scrubber.addEventListener('pointerdown', (e) => {
+        state.isScrubbing = true;
+        scrubber.setPointerCapture(e.pointerId);
+        handleScrubPointer(e);
+      });
+      scrubber.addEventListener('pointermove', (e) => {
+        if (!state.isScrubbing) return;
+        handleScrubPointer(e);
+      });
+      const endScrub = () => {
+        if (!state.isScrubbing) return;
+        state.isScrubbing = false;
+        document.getElementById('scrub-bubble').style.opacity = '0';
+        highlightScrubber(state.activeLetter);
+      };
+      scrubber.addEventListener('pointerup', endScrub);
+      scrubber.addEventListener('pointercancel', endScrub);
+
+      // App list clicks (launch or pin)
+      const handleListClick = (e) => {
+        const pinBtn = e.target.closest('.pin-btn');
+        if (pinBtn) {
+          e.stopPropagation();
+          toggleFavorite(pinBtn.dataset.pinId);
+          if (state.searchOpen) renderSearchResults();
+          return;
+        }
+        const row = e.target.closest('.app-row');
+        if (row) {
+          state.searchOpen = false;
+          document.getElementById('search-overlay').classList.add('hidden');
+          openAppModal(row.dataset.launchId);
+        }
+      };
+      document.getElementById('app-list').addEventListener('click', handleListClick);
+      document.getElementById('search-results').addEventListener('click', handleListClick);
+
+      // Navigation back to favorites
+      const goHome = () => {
+        state.view = 'home';
+        state.activeLetter = '★';
+        state.searchOpen = false;
+        document.getElementById('search-overlay').classList.add('hidden');
+        document.getElementById('app-launch-modal').classList.add('hidden');
+        highlightScrubber('★');
+        renderAppList();
+      };
+      document.getElementById('back-to-favs-btn').addEventListener('click', goHome);
+      document.getElementById('home-gesture-bar').addEventListener('click', goHome);
+      document.getElementById('close-launch-btn').addEventListener('click', () => {
+        document.getElementById('app-launch-modal').classList.add('hidden');
+      });
+
+      // Search overlay
+      document.getElementById('open-search-btn').addEventListener('click', () => {
+        state.searchOpen = true;
+        state.searchQuery = '';
+        const input = document.getElementById('search-input');
+        input.value = '';
+        document.getElementById('search-overlay').classList.remove('hidden');
+        renderSearchResults();
+        input.focus();
+      });
+      document.getElementById('close-search-btn').addEventListener('click', () => {
+        state.searchOpen = false;
+        document.getElementById('search-overlay').classList.add('hidden');
+      });
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderSearchResults();
+      });
+
+      // Studio Tabs
+      document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.studioTab = btn.dataset.studioTab;
+          renderControlButtons();
+        });
+      });
+
+      // Wallpaper Source Sub-Tabs
+      document.querySelectorAll('.wp-source-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.wpSource = btn.dataset.wpSource;
+          if ((state.wpSource === 'photo' && !state.customWallpaper) || (state.wpSource === 'video' && !state.customVideo)) {
+            renderControlButtons();
+            return;
+          }
+          saveState();
+          applyWallpaper();
+        });
+      });
+
+      // Sky presets + 24h scrubber
+      const presetHours = { dawn: 7, day: 12, sunset: 19, midnight: 0.5 };
+      document.querySelectorAll('.sky-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.wpSource = 'sky';
+          state.skyMode = btn.dataset.sky;
+          if (state.skyMode === 'auto') {
+            const now = new Date();
+            state.skyHour = now.getHours() + now.getMinutes() / 60;
+          } else if (typeof presetHours[state.skyMode] === 'number') {
+            state.skyHour = presetHours[state.skyMode];
+          }
+          saveState();
+          applyWallpaper();
+        });
+      });
+
+      document.getElementById('sky-hour-slider').addEventListener('input', (e) => {
+        state.skyTimelapse = false;
+        state.wpSource = 'sky';
+        state.skyMode = 'scrub';
+        state.skyHour = Number(e.target.value);
+        applyWallpaper();
+      });
+
+      document.getElementById('toggle-celestial-btn').addEventListener('click', () => {
+        state.skyCelestial = !state.skyCelestial;
+        saveState();
+        renderControlButtons();
+      });
+
+      document.getElementById('toggle-clouds-btn').addEventListener('click', () => {
+        state.skyClouds = !state.skyClouds;
+        saveState();
+        renderControlButtons();
+      });
+
+      document.getElementById('sky-timelapse-btn').addEventListener('click', () => {
+        state.wpSource = 'sky';
+        state.skyMode = 'scrub';
+        state.skyTimelapse = !state.skyTimelapse;
+        renderControlButtons();
+      });
+
+      // Gradient Builder controls
+      ['grad-color-1', 'grad-color-2', 'grad-color-3'].forEach((id, idx) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state.wpSource = 'gradient';
+          state.gradColors[idx] = e.target.value;
+          saveState();
+          applyWallpaper();
+        });
+      });
+
+      document.querySelectorAll('.grad-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = GRADIENT_PRESETS[btn.dataset.gradPreset];
+          if (!p) return;
+          state.wpSource = 'gradient';
+          state.gradColors = [p.c1, p.c2, p.c3];
+          state.gradAngle = p.angle;
+          saveState();
+          applyWallpaper();
+        });
+      });
+
+      document.getElementById('grad-angle-slider').addEventListener('input', (e) => {
+        state.wpSource = 'gradient';
+        state.gradAngle = Number(e.target.value);
+        saveState();
+        applyWallpaper();
+      });
+
+      document.getElementById('grad-speed-slider').addEventListener('input', (e) => {
+        state.wpSource = 'gradient';
+        state.gradSpeed = Number(e.target.value);
+        saveState();
+        applyWallpaper();
+      });
+
+      // Atmospheric FX controls
+      document.querySelectorAll('.fx-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fxMode = btn.dataset.fx;
+          saveState();
+          renderControlButtons();
+          resetFxParticles();
+        });
+      });
+
+      document.getElementById('fx-intensity-slider').addEventListener('input', (e) => {
+        state.fxIntensity = Number(e.target.value);
+        document.getElementById('fx-intensity-label').textContent = `${state.fxIntensity}%`;
+        saveState();
+        resetFxParticles();
+      });
+
+      document.getElementById('fx-speed-slider').addEventListener('input', (e) => {
+        state.fxSpeed = Number(e.target.value);
+        document.getElementById('fx-speed-label').textContent = `${state.fxSpeed.toFixed(1)}x`;
+        saveState();
+      });
+
+      document.querySelectorAll('.icon-style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.iconStyle = btn.dataset.iconStyle;
+          saveState();
+          renderControlButtons();
+          renderAppList();
+        });
+      });
+
+      document.querySelectorAll('.icon-shape-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.iconShape = btn.dataset.iconShape;
+          saveState();
+          renderControlButtons();
+          renderAppList();
+        });
+      });
+
+      document.querySelectorAll('.icon-tone-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.iconTone = btn.dataset.tone;
+          saveState();
+          applyWholeUiTheme(getActiveSkyTheme());
+          renderControlButtons();
+          renderAppList();
+        });
+      });
+
+      // Upload downloaded wallpaper & extract full UI palette
+      const uploadInput = document.getElementById('wallpaper-upload-input');
+      document.getElementById('upload-wallpaper-btn').addEventListener('click', () => {
+        uploadInput.click();
+      });
+
+      uploadInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          extractPaletteFromImage(dataUrl, (palette) => {
+            const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 18) || 'Custom Photo';
+            state.customWallpaper = {
+              dataUrl,
+              name: cleanName,
+              ...palette
+            };
+            state.wpSource = 'photo';
+            state.skyMode = 'custom';
+            applyWallpaper();
+          });
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('clear-wallpaper-btn').addEventListener('click', () => {
+        state.customWallpaper = null;
+        state.wpSource = 'sky';
+        state.skyMode = 'auto';
+        saveState();
+        applyWallpaper();
+      });
+
+      document.getElementById('photo-blur-slider').addEventListener('input', (e) => {
+        state.photoBlur = Number(e.target.value);
+        document.getElementById('blur-value-label').textContent = `${state.photoBlur}px`;
+        document.getElementById('wallpaper-photo').style.filter = `blur(${state.photoBlur}px)`;
+      });
+
+      document.getElementById('photo-dim-slider').addEventListener('input', (e) => {
+        state.photoDim = Number(e.target.value);
+        document.getElementById('dim-value-label').textContent = `${state.photoDim}%`;
+        const dimAlpha = (state.photoDim / 100).toFixed(2);
+        document.getElementById('wallpaper-dim').style.background = `linear-gradient(180deg, rgba(0,0,0,${Math.min(0.85, Number(dimAlpha) + 0.12)}) 0%, rgba(0,0,0,${dimAlpha}) 50%, rgba(0,0,0,${Math.min(0.9, Number(dimAlpha) + 0.2)}) 100%)`;
+      });
+
+      // Video Live Wallpaper upload & controls
+      const videoInput = document.getElementById('video-upload-input');
+      const videoEl = document.getElementById('wallpaper-video');
+      document.getElementById('upload-video-btn').addEventListener('click', () => {
+        videoInput.click();
+      });
+
+      const sampleVideoTheme = () => {
+        if (state.wpSource !== 'video' || !state.customVideo) return;
+        if (videoEl.readyState < 2 || !videoEl.videoWidth) return;
+        try {
+          const palette = extractPaletteFromDrawable(videoEl);
+          state.customVideo.iconPrimary = palette.iconPrimary;
+          state.customVideo.iconSecondary = palette.iconSecondary;
+          state.customVideo.surfaceRgb = palette.surfaceRgb;
+          const theme = getActiveSkyTheme();
+          applyWholeUiTheme(theme);
+          const [pr, pg, pb] = theme.iconPrimary;
+          const [sr, sg, sb] = theme.iconSecondary;
+          document.getElementById('swatch-primary').style.background = `rgb(${pr}, ${pg}, ${pb})`;
+          document.getElementById('swatch-secondary').style.background = `rgb(${sr}, ${sg}, ${sb})`;
+          renderAppList();
+        } catch (_) {}
+      };
+
+      videoEl.addEventListener('loadeddata', () => {
+        sampleVideoTheme();
+      });
+
+      setInterval(() => {
+        if (state.wpSource === 'video' && state.customVideo && state.videoPlaying && state.videoLiveSync) {
+          sampleVideoTheme();
+        }
+      }, 2200);
+
+      videoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (state.customVideo && state.customVideo.objectUrl) {
+          URL.revokeObjectURL(state.customVideo.objectUrl);
+        }
+        const objectUrl = URL.createObjectURL(file);
+        const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 18) || 'Live Video';
+        state.customVideo = {
+          objectUrl,
+          name: cleanName,
+          iconPrimary: [165, 180, 252],
+          iconSecondary: [56, 189, 248],
+          surfaceRgb: [15, 23, 42]
+        };
+        state.wpSource = 'video';
+        state.videoPlaying = true;
+        applyWallpaper();
+        e.target.value = '';
+      });
+
+      document.getElementById('clear-video-btn').addEventListener('click', () => {
+        if (state.customVideo && state.customVideo.objectUrl) {
+          URL.revokeObjectURL(state.customVideo.objectUrl);
+        }
+        state.customVideo = null;
+        videoEl.removeAttribute('src');
+        videoEl.load();
+        state.wpSource = 'sky';
+        state.skyMode = 'auto';
+        saveState();
+        applyWallpaper();
+      });
+
+      document.getElementById('video-play-btn').addEventListener('click', () => {
+        state.videoPlaying = !state.videoPlaying;
+        if (state.videoPlaying) videoEl.play().catch(() => {});
+        else videoEl.pause();
+        renderControlButtons();
+      });
+
+      document.getElementById('video-live-sync-btn').addEventListener('click', () => {
+        state.videoLiveSync = !state.videoLiveSync;
+        if (state.videoLiveSync) sampleVideoTheme();
+        renderControlButtons();
+      });
+
+      document.getElementById('video-speed-slider').addEventListener('input', (e) => {
+        state.videoSpeed = Number(e.target.value);
+        videoEl.playbackRate = state.videoSpeed;
+        document.getElementById('video-speed-label').textContent = `${state.videoSpeed.toFixed(2)}x`;
+      });
+
+      document.getElementById('video-blur-slider').addEventListener('input', (e) => {
+        state.videoBlur = Number(e.target.value);
+        videoEl.style.filter = `blur(${state.videoBlur}px)`;
+        document.getElementById('video-blur-label').textContent = `${state.videoBlur}px`;
+      });
+
+      document.getElementById('video-dim-slider').addEventListener('input', (e) => {
+        state.videoDim = Number(e.target.value);
+        document.getElementById('video-dim-label').textContent = `${state.videoDim}%`;
+        const dimAlpha = (state.videoDim / 100).toFixed(2);
+        document.getElementById('wallpaper-dim').style.background = `linear-gradient(180deg, rgba(0,0,0,${Math.min(0.85, Number(dimAlpha) + 0.12)}) 0%, rgba(0,0,0,${dimAlpha}) 50%, rgba(0,0,0,${Math.min(0.9, Number(dimAlpha) + 0.2)}) 100%)`;
+      });
+
+      document.getElementById('icon-tint-slider').addEventListener('input', (e) => {
+        state.iconTint = Number(e.target.value);
+        document.getElementById('tint-value-label').textContent = `${state.iconTint}%`;
+        saveState();
+        renderAppList();
+      });
+
+      document.getElementById('icon-size-slider').addEventListener('input', (e) => {
+        state.iconSize = Number(e.target.value);
+        document.getElementById('size-value-label').textContent = `${state.iconSize}px`;
+        saveState();
+        renderAppList();
+      });
+
+      document.querySelectorAll('.density-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.density = btn.dataset.density;
+          saveState();
+          renderControlButtons();
+          renderAppList();
+        });
+      });
+
+      const toggleEditFavs = () => {
+        state.editFavorites = !state.editFavorites;
+        if (state.editFavorites) {
+          state.view = 'home';
+          state.activeLetter = '★';
+          highlightScrubber('★');
+        }
+        renderAppList();
+      };
+      document.getElementById('toggle-edit-favs-btn').addEventListener('click', toggleEditFavs);
+      document.getElementById('edit-fav-pill').addEventListener('click', toggleEditFavs);
+
+      document.getElementById('reset-favs-btn').addEventListener('click', () => {
+        state.favorites = [...DEFAULT_FAVS];
+        state.editFavorites = false;
+        saveState();
+        renderAppList();
+      });
+
+      // Custom Calligraphy Studio bindings
+      document.querySelectorAll('.cal-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.calMode = btn.dataset.calMode;
+          renderControlButtons();
+        });
+      });
+
+      document.getElementById('cal-text-input').addEventListener('input', (e) => {
+        state.calText = e.target.value;
+        saveState();
+        renderCalligraphy();
+      });
+
+      document.getElementById('cal-whole-screen-btn').addEventListener('click', () => {
+        state.calWholeScreen = !state.calWholeScreen;
+        if (state.calWholeScreen && state.calFont === 'Inter') {
+          state.calFont = 'Dancing Script';
+        }
+        saveState();
+        renderControlButtons();
+        renderCalligraphy();
+      });
+
+      document.getElementById('cal-clock-sync-btn').addEventListener('click', () => {
+        state.calApplyClock = !state.calApplyClock;
+        saveState();
+        renderControlButtons();
+        renderCalligraphy();
+      });
+
+      document.getElementById('cal-scale-slider').addEventListener('input', (e) => {
+        state.calTextScale = Number(e.target.value);
+        document.getElementById('cal-scale-label').textContent = `${state.calTextScale}%`;
+        saveState();
+        renderCalligraphy();
+      });
+
+      const fontUploadInput = document.getElementById('cal-font-upload-input');
+      document.getElementById('cal-font-upload-btn').addEventListener('click', () => {
+        fontUploadInput.click();
+      });
+
+      fontUploadInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const fontFace = new FontFace('UserCustomCalligraphy', ev.target.result);
+            await fontFace.load();
+            document.fonts.add(fontFace);
+            state.calFont = 'UserCustomCalligraphy';
+            state.calCustomFontName = file.name.replace(/\.[^.]+$/, '').slice(0, 18) || 'Custom Font';
+            state.calWholeScreen = true;
+            renderControlButtons();
+            renderCalligraphy();
+          } catch (_) {}
+        };
+        reader.readAsArrayBuffer(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('cal-font-reset-btn').addEventListener('click', () => {
+        state.calFont = 'Inter';
+        state.calCustomFontName = '';
+        state.calWholeScreen = false;
+        state.calApplyClock = false;
+        saveState();
+        renderControlButtons();
+        renderCalligraphy();
+      });
+
+      document.querySelectorAll('.cal-font-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.calFont = btn.dataset.calFont;
+          saveState();
+          renderControlButtons();
+          renderCalligraphy();
+        });
+      });
+
+      document.querySelectorAll('.cal-ink-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.calInk = btn.dataset.calInk;
+          saveState();
+          renderControlButtons();
+          renderCalligraphy();
+        });
+      });
+
+      document.getElementById('cal-custom-color').addEventListener('input', (e) => {
+        state.calCustomColor = e.target.value;
+        state.calInk = 'custom';
+        saveState();
+        renderControlButtons();
+        renderCalligraphy();
+      });
+
+      document.getElementById('cal-size-slider').addEventListener('input', (e) => {
+        state.calSize = Number(e.target.value);
+        document.getElementById('cal-size-label').textContent = `${state.calSize}px`;
+        saveState();
+        renderCalligraphy();
+      });
+
+      document.getElementById('cal-glow-slider').addEventListener('input', (e) => {
+        state.calGlow = Number(e.target.value);
+        document.getElementById('cal-glow-label').textContent = `${state.calGlow}%`;
+        saveState();
+        renderCalligraphy();
+      });
+
+      document.querySelectorAll('.cal-nib-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.calNib = btn.dataset.nib;
+          renderControlButtons();
+        });
+      });
+
+      document.getElementById('cal-draw-scale-slider').addEventListener('input', (e) => {
+        state.calDrawScale = Number(e.target.value);
+        document.getElementById('cal-draw-scale-label').textContent = `${state.calDrawScale}%`;
+        renderCalligraphy();
+      });
+
+      document.getElementById('cal-show-drawing-btn').addEventListener('click', () => {
+        state.calShowDrawing = !state.calShowDrawing;
+        renderControlButtons();
+        renderCalligraphy();
+      });
+
+      document.getElementById('cal-undo-btn').addEventListener('click', () => {
+        state.calStrokes.pop();
+        redrawCalPad();
+      });
+
+      document.getElementById('cal-clear-btn').addEventListener('click', () => {
+        state.calStrokes = [];
+        redrawCalPad();
+      });
+
+      // Velocity-sensitive Freehand Calligraphy Brush Canvas
+      const calCanvas = document.getElementById('cal-draw-canvas');
+      let drawingCal = false;
+      let activeStroke = null;
+      let lastPt = null;
+
+      const getCalPoint = (e) => {
+        const rect = calCanvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * calCanvas.width,
+          y: ((e.clientY - rect.top) / rect.height) * calCanvas.height,
+          t: performance.now()
+        };
+      };
+
+      const computeNibWidth = (dist, dt) => {
+        const speed = dist / Math.max(1, dt);
+        if (state.calNib === 'fine') return Math.max(1.2, Math.min(3.2, 2.8 - speed * 1.1));
+        if (state.calNib === 'fountain') return Math.max(1.8, Math.min(7.5, 6.2 - speed * 2.4));
+        return Math.max(2.2, Math.min(11.5, 9.5 - speed * 3.8));
+      };
+
+      calCanvas.addEventListener('pointerdown', (e) => {
+        drawingCal = true;
+        calCanvas.setPointerCapture(e.pointerId);
+        const pt = getCalPoint(e);
+        const w = state.calNib === 'fine' ? 2.2 : state.calNib === 'fountain' ? 4.5 : 6.5;
+        activeStroke = {
+          color: getCalligraphyColor(),
+          nib: state.calNib,
+          points: [{ x: pt.x, y: pt.y, w }]
+        };
+        state.calStrokes.push(activeStroke);
+        state.calShowDrawing = true;
+        lastPt = pt;
+        redrawCalPad();
+        renderControlButtons();
+      });
+
+      calCanvas.addEventListener('pointermove', (e) => {
+        if (!drawingCal || !activeStroke || !lastPt) return;
+        const pt = getCalPoint(e);
+        const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
+        if (dist < 1.5) return;
+        const dt = pt.t - lastPt.t;
+        const prevW = activeStroke.points[activeStroke.points.length - 1].w;
+        const targetW = computeNibWidth(dist, dt);
+        const smoothW = prevW * 0.65 + targetW * 0.35;
+        activeStroke.points.push({ x: pt.x, y: pt.y, w: smoothW });
+        lastPt = pt;
+        redrawCalPad();
+      });
+
+      const endCalDraw = () => {
+        drawingCal = false;
+        activeStroke = null;
+        lastPt = null;
+      };
+      calCanvas.addEventListener('pointerup', endCalDraw);
+      calCanvas.addEventListener('pointercancel', endCalDraw);
+
+      // ===== PART 3: KWGT WIDGET STUDIO BINDINGS =====
+      document.getElementById('kwgt-enable-btn').addEventListener('click', () => {
+        state.kwgtEnabled = !state.kwgtEnabled;
+        renderKwgtWidget();
+        renderKwgtEditorUI();
+      });
+
+      document.querySelectorAll('.kwgt-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = KWGT_PRESETS[btn.dataset.kwgtPreset];
+          if (!p) return;
+          state.kwgtEnabled = true;
+          state.kwgtBg = p.bg;
+          state.kwgtLayers = p.layers.map(l => ({ ...l }));
+          state.kwgtSelectedId = state.kwgtLayers[0].id;
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        });
+      });
+
+      document.querySelectorAll('.kwgt-bg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.kwgtBg = btn.dataset.kwgtBg;
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        });
+      });
+
+      document.querySelectorAll('.add-layer-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.addLayer;
+          const id = 'l-' + Date.now().toString(36) + Math.floor(Math.random() * 99);
+          let layer;
+          if (type === 'text') {
+            layer = { id, type: 'text', text: '$greet$', x: 14, y: 54, size: 18, weight: 500, opacity: 95, colorMode: 'white', customColor: '#ffffff', visible: true };
+          } else if (type === 'shape') {
+            layer = { id, type: 'shape', shape: 'pill', x: 16, y: 40, w: 96, h: 28, opacity: 30, colorMode: 'primary', customColor: '#ffffff', visible: true };
+          } else if (type === 'icon') {
+            layer = { id, type: 'icon', icon: 'sparkles', x: 180, y: 18, size: 22, opacity: 95, colorMode: 'primary', customColor: '#ffffff', visible: true };
+          } else {
+            layer = { id, type: 'progress', source: 'battery', x: 14, y: 112, w: 160, h: 6, opacity: 90, colorMode: 'secondary', customColor: '#ffffff', visible: true };
+          }
+          state.kwgtEnabled = true;
+          state.kwgtLayers.push(layer);
+          state.kwgtSelectedId = id;
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        });
+      });
+
+      // Layer list selection & visibility toggle
+      document.getElementById('kwgt-layer-list').addEventListener('click', (e) => {
+        const visBtn = e.target.closest('.kwgt-vis-btn');
+        if (visBtn) {
+          e.stopPropagation();
+          const l = state.kwgtLayers.find(x => x.id === visBtn.dataset.visLayer);
+          if (l) { l.visible = !l.visible; renderKwgtWidget(); renderKwgtEditorUI(); }
+          return;
+        }
+        const row = e.target.closest('.kwgt-layer-row');
+        if (row) {
+          state.kwgtSelectedId = row.dataset.selectLayer;
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        }
+      });
+
+      // Inspector actions: Duplicate, Move Up/Down, Delete
+      document.getElementById('kwgt-dup-btn').addEventListener('click', () => {
+        const sel = getSelectedLayer();
+        if (!sel) return;
+        const copy = { ...sel, id: 'l-' + Date.now().toString(36), x: Math.min(240, sel.x + 12), y: Math.min(120, sel.y + 12) };
+        state.kwgtLayers.push(copy);
+        state.kwgtSelectedId = copy.id;
+        renderKwgtWidget();
+        renderKwgtEditorUI();
+      });
+
+      document.getElementById('kwgt-up-btn').addEventListener('click', () => {
+        const idx = state.kwgtLayers.findIndex(l => l.id === state.kwgtSelectedId);
+        if (idx >= 0 && idx < state.kwgtLayers.length - 1) {
+          [state.kwgtLayers[idx], state.kwgtLayers[idx + 1]] = [state.kwgtLayers[idx + 1], state.kwgtLayers[idx]];
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        }
+      });
+
+      document.getElementById('kwgt-down-btn').addEventListener('click', () => {
+        const idx = state.kwgtLayers.findIndex(l => l.id === state.kwgtSelectedId);
+        if (idx > 0) {
+          [state.kwgtLayers[idx], state.kwgtLayers[idx - 1]] = [state.kwgtLayers[idx - 1], state.kwgtLayers[idx]];
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        }
+      });
+
+      document.getElementById('kwgt-del-btn').addEventListener('click', () => {
+        state.kwgtLayers = state.kwgtLayers.filter(l => l.id !== state.kwgtSelectedId);
+        state.kwgtSelectedId = state.kwgtLayers[0] ? state.kwgtLayers[0].id : null;
+        renderKwgtWidget();
+        renderKwgtEditorUI();
+      });
+
+      // Inspector property editors
+      document.getElementById('insp-text-input').addEventListener('input', (e) => {
+        const sel = getSelectedLayer();
+        if (!sel || sel.type !== 'text') return;
+        sel.text = e.target.value;
+        renderKwgtWidget();
+        renderKwgtEditorUI();
+      });
+
+      document.querySelectorAll('.kwgt-token-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sel = getSelectedLayer();
+          if (!sel || sel.type !== 'text') return;
+          sel.text = (sel.text ? sel.text + ' ' : '') + btn.dataset.token;
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        });
+      });
+
+      document.querySelectorAll('.kwgt-shape-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sel = getSelectedLayer();
+          if (!sel || sel.type !== 'shape') return;
+          sel.shape = btn.dataset.shapeKind;
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        });
+      });
+
+      document.getElementById('insp-icon-select').addEventListener('change', (e) => {
+        const sel = getSelectedLayer();
+        if (!sel || sel.type !== 'icon') return;
+        sel.icon = e.target.value;
+        renderKwgtWidget();
+        renderKwgtEditorUI();
+      });
+
+      document.querySelectorAll('.kwgt-prog-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sel = getSelectedLayer();
+          if (!sel || sel.type !== 'progress') return;
+          sel.source = btn.dataset.progSrc;
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        });
+      });
+
+      document.querySelectorAll('.kwgt-col-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sel = getSelectedLayer();
+          if (!sel) return;
+          sel.colorMode = btn.dataset.layerColor;
+          renderKwgtWidget();
+          renderKwgtEditorUI();
+        });
+      });
+
+      document.getElementById('insp-custom-color').addEventListener('input', (e) => {
+        const sel = getSelectedLayer();
+        if (!sel) return;
+        sel.colorMode = 'custom';
+        sel.customColor = e.target.value;
+        renderKwgtWidget();
+        renderKwgtEditorUI();
+      });
+
+      document.getElementById('insp-x-slider').addEventListener('input', (e) => {
+        const sel = getSelectedLayer();
+        if (!sel) return;
+        sel.x = Number(e.target.value);
+        document.getElementById('insp-x-val').textContent = `${sel.x}px`;
+        renderKwgtWidget();
+      });
+
+      document.getElementById('insp-y-slider').addEventListener('input', (e) => {
+        const sel = getSelectedLayer();
+        if (!sel) return;
+        sel.y = Number(e.target.value);
+        document.getElementById('insp-y-val').textContent = `${sel.y}px`;
+        renderKwgtWidget();
+      });
+
+      document.getElementById('insp-size-slider').addEventListener('input', (e) => {
+        const sel = getSelectedLayer();
+        if (!sel) return;
+        const val = Number(e.target.value);
+        if (sel.type === 'shape' || sel.type === 'progress') sel.w = val;
+        else sel.size = val;
+        document.getElementById('insp-size-val').textContent = `${val}px`;
+        renderKwgtWidget();
+      });
+
+      document.getElementById('insp-op-slider').addEventListener('input', (e) => {
+        const sel = getSelectedLayer();
+        if (!sel) return;
+        sel.opacity = Number(e.target.value);
+        document.getElementById('insp-op-val').textContent = `${sel.opacity}%`;
+        renderKwgtWidget();
+      });
+
+      // Direct Drag-to-Position on the Phone Widget Canvas!
+      const kwgtCanvas = document.getElementById('kwgt-canvas');
+      let draggingLayer = null;
+      let dragOffsetX = 0;
+      let dragOffsetY = 0;
+
+      kwgtCanvas.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest('.kwgt-layer');
+        if (!el) return;
+        const layer = state.kwgtLayers.find(l => l.id === el.dataset.layerId);
+        if (!layer) return;
+        state.kwgtSelectedId = layer.id;
+        draggingLayer = layer;
+        const rect = kwgtCanvas.getBoundingClientRect();
+        dragOffsetX = (e.clientX - rect.left) - layer.x;
+        dragOffsetY = (e.clientY - rect.top) - layer.y;
+        kwgtCanvas.setPointerCapture(e.pointerId);
+        renderKwgtWidget();
+        renderKwgtEditorUI();
+      });
+
+      kwgtCanvas.addEventListener('pointermove', (e) => {
+        if (!draggingLayer) return;
+        const rect = kwgtCanvas.getBoundingClientRect();
+        draggingLayer.x = Math.max(0, Math.min(250, Math.round((e.clientX - rect.left) - dragOffsetX)));
+        draggingLayer.y = Math.max(0, Math.min(125, Math.round((e.clientY - rect.top) - dragOffsetY)));
+        renderKwgtWidget();
+        document.getElementById('insp-x-slider').value = String(draggingLayer.x);
+        document.getElementById('insp-x-val').textContent = `${draggingLayer.x}px`;
+        document.getElementById('insp-y-slider').value = String(draggingLayer.y);
+        document.getElementById('insp-y-val').textContent = `${draggingLayer.y}px`;
+      });
+
+      const endKwgtDrag = () => { draggingLayer = null; };
+      kwgtCanvas.addEventListener('pointerup', endKwgtDrag);
+      kwgtCanvas.addEventListener('pointercancel', endKwgtDrag);
+    }
+
+    // Live Atmospheric Effects & Celestial Sky Canvas Engine
+    let fxAnimId = null;
+    let fxParticles = [];
+    let skyCloudsList = [];
+    let fxTime = 0;
+    let lastTimelapseUiSync = 0;
+
+    function initClouds(w, h) {
+      skyCloudsList = [
+        { x: w * 0.15, y: h * 0.16, scale: 1.05, speed: 0.14, alpha: 0.24 },
+        { x: w * 0.68, y: h * 0.24, scale: 0.85, speed: 0.10, alpha: 0.19 },
+        { x: w * 0.42, y: h * 0.34, scale: 1.25, speed: 0.08, alpha: 0.15 },
+        { x: w * 0.88, y: h * 0.12, scale: 0.72, speed: 0.17, alpha: 0.20 }
+      ];
+    }
+
+    function getEffectiveSkyHour() {
+      if (state.skyMode === 'auto') {
+        const now = new Date();
+        return now.getHours() + now.getMinutes() / 60;
+      }
+      if (state.skyMode === 'dawn') return 7.0;
+      if (state.skyMode === 'day') return 12.5;
+      if (state.skyMode === 'sunset') return 18.6;
+      if (state.skyMode === 'midnight') return 0.8;
+      return state.skyHour;
+    }
+
+    function drawCelestialAndClouds(ctx, w, h, spd) {
+      if (state.wpSource !== 'sky') return;
+      const hour = getEffectiveSkyHour();
+
+      // 1. Moving Sun & Moon along realistic sky arcs
+      if (state.skyCelestial) {
+        // Sun arc: visible 05:20 to 19:40
+        if (hour >= 5.3 && hour <= 19.7) {
+          const sunProg = (hour - 5.3) / (19.7 - 5.3); // 0..1
+          const sunX = w * (0.12 + sunProg * 0.76);
+          const arcY = Math.sin(sunProg * Math.PI); // 0 at horizon, 1 at noon
+          const sunY = h * (0.42 - arcY * 0.29);
+          const horizonFactor = Math.min(1, arcY * 2.2);
+
+          // Warm golden/peach near horizon, luminous pale gold at midday
+          const coreR = 255;
+          const coreG = Math.round(205 + horizonFactor * 46);
+          const coreB = Math.round(135 + horizonFactor * 95);
+          const haloAlpha = 0.26 + horizonFactor * 0.22;
+
+          const halo = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 74);
+          halo.addColorStop(0, `rgba(${coreR}, ${coreG}, ${coreB}, ${(haloAlpha + 0.35).toFixed(2)})`);
+          halo.addColorStop(0.35, `rgba(${coreR}, ${coreG}, ${coreB}, ${haloAlpha.toFixed(2)})`);
+          halo.addColorStop(1, `rgba(${coreR}, ${coreG}, ${coreB}, 0)`);
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 74, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(${coreR}, ${coreG}, ${coreB}, ${Math.min(0.95, 0.45 + horizonFactor * 0.5).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Moon arc: visible 18:30 -> 24:00 and 00:00 -> 06:30
+        const isNight = hour >= 18.5 || hour <= 6.5;
+        if (isNight) {
+          const nightHour = hour >= 18.5 ? hour - 18.5 : hour + 5.5; // 0..12
+          const moonProg = nightHour / 12;
+          const moonX = w * (0.14 + moonProg * 0.72);
+          const moonArc = Math.sin(moonProg * Math.PI);
+          const moonY = h * (0.38 - moonArc * 0.25);
+          const fade = Math.min(1, moonArc * 2.6);
+
+          // Soft moonlight halo
+          const mHalo = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 58);
+          mHalo.addColorStop(0, `rgba(224, 231, 255, ${(fade * 0.36).toFixed(2)})`);
+          mHalo.addColorStop(0.45, `rgba(165, 180, 252, ${(fade * 0.14).toFixed(2)})`);
+          mHalo.addColorStop(1, 'rgba(165, 180, 252, 0)');
+          ctx.fillStyle = mHalo;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 58, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crisp glowing crescent moon
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 13.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(241, 245, 255, ${(fade * 0.92).toFixed(2)})`;
+          ctx.fill();
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(moonX + 6, moonY - 4, 11.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 2. Soft Drifting Clouds tinted dynamically by time of day
+      if (state.skyClouds) {
+        if (!skyCloudsList.length) initClouds(w, h);
+        let cloudRgb = [255, 255, 255];
+        let alphaScale = 1.0;
+        if ((hour >= 5 && hour < 8.5) || (hour >= 16.5 && hour < 20.5)) {
+          cloudRgb = [255, 214, 194]; // warm peach/coral sunrise & dusk clouds
+          alphaScale = 1.05;
+        } else if (hour >= 20.5 || hour < 5) {
+          cloudRgb = [148, 163, 214]; // soft moonlit night clouds
+          alphaScale = 0.55;
+        }
+
+        const [cr, cg, cb] = cloudRgb;
+        for (const c of skyCloudsList) {
+          c.x += c.speed * (0.6 + spd * 0.5);
+          if (c.x - 100 * c.scale > w) c.x = -110 * c.scale;
+
+          const puffs = [
+            { dx: 0, dy: 0, r: 34 },
+            { dx: 28, dy: -8, r: 28 },
+            { dx: -26, dy: 4, r: 25 },
+            { dx: 52, dy: 4, r: 22 }
+          ];
+          for (const pf of puffs) {
+            const px = c.x + pf.dx * c.scale;
+            const py = c.y + pf.dy * c.scale;
+            const pr = pf.r * c.scale;
+            const g = ctx.createRadialGradient(px, py, pr * 0.15, px, py, pr);
+            g.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${(c.alpha * alphaScale).toFixed(3)})`);
+            g.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, 0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(px, py, pr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    function resizeFxCanvas() {
+      const canvas = document.getElementById('wallpaper-fx-canvas');
+      const parent = document.getElementById('phone-screen');
+      if (!canvas || !parent) return;
+      canvas.width = parent.clientWidth;
+      canvas.height = parent.clientHeight;
+    }
+
+    function resetFxParticles() {
+      const canvas = document.getElementById('wallpaper-fx-canvas');
+      if (!canvas) return;
+      const w = canvas.width || 340;
+      const h = canvas.height || 690;
+      const count = Math.round((state.fxIntensity / 100) * (state.fxMode === 'rain' ? 75 : state.fxMode === 'stars' ? 70 : 32));
+      fxParticles = [];
+      for (let i = 0; i < count; i++) {
+        fxParticles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: state.fxMode === 'fireflies' ? 1.5 + Math.random() * 2.8 : 0.7 + Math.random() * 1.6,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: state.fxMode === 'rain' ? 4.5 + Math.random() * 4 : (Math.random() - 0.5) * 0.45,
+          phase: Math.random() * Math.PI * 2,
+          len: 10 + Math.random() * 14
+        });
+      }
+    }
+
+    function tickFx() {
+      const canvas = document.getElementById('wallpaper-fx-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Advance 24h sky cycle when Play Cycle is active
+      if (state.skyTimelapse && state.wpSource === 'sky') {
+        state.skyHour = (state.skyHour + 0.035) % 24;
+        const nowMs = performance.now();
+        if (nowMs - lastTimelapseUiSync > 90) {
+          lastTimelapseUiSync = nowMs;
+          applyWallpaper();
+        }
+      }
+
+      if (w > 0 && h > 0) {
+        drawCelestialAndClouds(ctx, w, h, state.fxSpeed);
+      }
+
+      if (state.fxMode !== 'none' && w > 0 && h > 0) {
+        const theme = getActiveSkyTheme();
+        const accent = state.iconTone === 'secondary' ? theme.iconSecondary : theme.iconPrimary;
+        const [ar, ag, ab] = accent;
+        const spd = state.fxSpeed;
+        fxTime += 0.016 * spd;
+
+        if (state.fxMode === 'aurora') {
+          const bands = 3;
+          const alpha = 0.08 + (state.fxIntensity / 100) * 0.16;
+          for (let b = 0; b < bands; b++) {
+            ctx.beginPath();
+            const baseY = h * (0.18 + b * 0.14);
+            ctx.moveTo(0, baseY);
+            for (let x = 0; x <= w; x += 16) {
+              const wave = Math.sin(x * 0.014 + fxTime * (0.9 + b * 0.25) + b * 1.6) * 28
+                         + Math.cos(x * 0.008 - fxTime * 0.6 + b) * 18;
+              ctx.lineTo(x, baseY + wave);
+            }
+            ctx.lineTo(w, baseY + 130);
+            ctx.lineTo(0, baseY + 130);
+            ctx.closePath();
+            const grad = ctx.createLinearGradient(0, baseY - 30, 0, baseY + 130);
+            grad.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0)`);
+            grad.addColorStop(0.4, `rgba(${ar}, ${ag}, ${ab}, ${alpha.toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${ar}, ${ag}, ${ab}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+        } else if (state.fxMode === 'stars') {
+          for (const p of fxParticles) {
+            const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(fxTime * 2.2 + p.phase));
+            ctx.fillStyle = `rgba(255, 255, 255, ${(twinkle * 0.85).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+            p.y -= 0.08 * spd;
+            if (p.y < -4) { p.y = h + 4; p.x = Math.random() * w; }
+          }
+        } else if (state.fxMode === 'rain') {
+          ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.34)`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          for (const p of fxParticles) {
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 2.5, p.y + p.len);
+            p.x -= 0.7 * spd;
+            p.y += p.vy * spd;
+            if (p.y > h + 20) { p.y = -20; p.x = Math.random() * (w + 40); }
+          }
+          ctx.stroke();
+        } else if (state.fxMode === 'fireflies') {
+          for (const p of fxParticles) {
+            p.x += (p.vx + Math.sin(fxTime + p.phase) * 0.25) * spd;
+            p.y += (p.vy + Math.cos(fxTime * 0.8 + p.phase) * 0.25) * spd;
+            if (p.x < -10) p.x = w + 10;
+            if (p.x > w + 10) p.x = -10;
+            if (p.y < -10) p.y = h + 10;
+            if (p.y > h + 10) p.y = -10;
+            const pulse = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(fxTime * 2 + p.phase));
+            const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4.5);
+            glow.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, ${(pulse * 0.9).toFixed(2)})`);
+            glow.addColorStop(1, `rgba(${ar}, ${ag}, ${ab}, 0)`);
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      fxAnimId = requestAnimationFrame(tickFx);
+    }
+
+    function startFxLoop() {
+      if (fxAnimId) cancelAnimationFrame(fxAnimId);
+      resizeFxCanvas();
+      const fxC = document.getElementById('wallpaper-fx-canvas');
+      if (fxC) initClouds(fxC.width || 340, fxC.height || 690);
+      resetFxParticles();
+      fxAnimId = requestAnimationFrame(tickFx);
+    }
+    window.addEventListener('resize', () => {
+      resizeFxCanvas();
+      resetFxParticles();
+    });
+
+    // Initialize
+    renderScrubber();
+    applyWallpaper();
+    renderControlButtons();
+    renderAppList();
+    updateClock();
+    bindEvents();
+    startFxLoop();
+    lucide.createIcons();
+    setInterval(updateClock, 15000);
+
+    // ===== NATIVE ANDROID LAUNCHER BRIDGE =====
+    (function initNativeAndroidBridge() {
+      if (typeof window.AndroidLauncher === 'undefined') return;
+      document.body.classList.add('android-native');
+
+      // Show floating Studio Drawer button & wire toggle
+      const studioFab = document.getElementById('android-studio-fab');
+      const studioPanel = document.querySelector('aside.theme-panel');
+      if (studioFab && studioPanel) {
+        studioFab.classList.remove('hidden');
+        studioFab.addEventListener('click', () => {
+          studioPanel.classList.toggle('studio-open');
+        });
+      }
+
+      // Load REAL installed Android apps via PackageManager
+      try {
+        const raw = window.AndroidLauncher.getInstalledApps();
+        const nativeApps = JSON.parse(raw || '[]');
+        if (Array.isArray(nativeApps) && nativeApps.length > 0) {
+          APP_CATALOG.length = 0;
+          nativeApps.forEach(a => APP_CATALOG.push(a));
+
+          // Pick real default favorites if saved ones aren't installed
+          const installedIds = new Set(APP_CATALOG.map(a => a.id));
+          state.favorites = state.favorites.filter(id => installedIds.has(id));
+          if (state.favorites.length === 0) {
+            state.favorites = APP_CATALOG.slice(0, 6).map(a => a.id);
+          }
+
+          // Rebuild alphabet scrubber from real installed apps
+          LETTERS.length = 0;
+          LETTERS.push('★', ...Array.from(new Set(APP_CATALOG.map(a => (a.name[0] || '#').toUpperCase()))).sort());
+          renderScrubber();
+          renderAppList();
+        }
+      } catch (_) {}
+
+      // Override openAppModal to launch the REAL Android app!
+      const origOpenAppModal = openAppModal;
+      openAppModal = function(appId) {
+        const app = APP_CATALOG.find(a => a.id === appId);
+        if (app && app.packageName) {
+          window.AndroidLauncher.launchApp(app.packageName);
+          return;
+        }
+        origOpenAppModal(appId);
+      };
+
+      // Use real live phone battery in KWGT $bat$ formula
+      const origResolve = resolveKwgtFormula;
+      resolveKwgtFormula = function(raw) {
+        let bat = 88;
+        try { bat = window.AndroidLauncher.getBatteryLevel(); } catch (_) {}
+        return origResolve(String(raw || '').replace(/\$bat\$/g, bat + '%'));
+      };
+
+      // Android Back button closes studio/search or returns to Favorites
+      window.onAndroidBack = function() {
+        if (studioPanel && studioPanel.classList.contains('studio-open')) {
+          studioPanel.classList.remove('studio-open');
+          return;
+        }
+        if (state.searchOpen) {
+          state.searchOpen = false;
+          document.getElementById('search-overlay').classList.add('hidden');
+          return;
+        }
+        if (state.view !== 'home') {
+          state.view = 'home';
+          state.activeLetter = '★';
+          highlightScrubber('★');
+          renderAppList();
+        }
+      };
+
+      window.onAndroidResume = function() {
+        updateClock();
+        renderKwgtWidget();
+      };
+
+      lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
